@@ -1,0 +1,1492 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Prediksi Kurs RBF - Prediksi">
+  <section class="prediksi-section">
+    <div class="container">
+      <div class="main-layout">
+        <!-- Left: Main Content -->
+        <div class="main-content">
+          <h1>Prediksi Kurs Jual USD/IDR</h1>
+
+          <!-- Stepper Progress -->
+          <div class="stepper" id="stepper">
+            <div class="stepper-track">
+              <div class="stepper-progress" id="stepper-progress"></div>
+            </div>
+            <div class="stepper-steps">
+              <div class="stepper-step active" data-step="1">
+                <div class="step-circle">1</div>
+                <span class="step-label">Konfigurasi</span>
+              </div>
+              <div class="stepper-step" data-step="2">
+                <div class="step-circle">2</div>
+                <span class="step-label">Prapemrosesan</span>
+              </div>
+              <div class="stepper-step" data-step="3">
+                <div class="step-circle">3</div>
+                <span class="step-label">Pelatihan</span>
+              </div>
+              <div class="stepper-step" data-step="4">
+                <div class="step-circle">4</div>
+                <span class="step-label">Pengujian</span>
+              </div>
+              <div class="stepper-step" data-step="5">
+                <div class="step-circle">5</div>
+                <span class="step-label">Ramalan</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step Content Panels -->
+          <div class="step-panels">
+            <!-- Step 1: Konfigurasi -->
+            <div class="step-panel active" id="panel-1">
+              <div class="panel-card">
+                <h2>Langkah 1: Konfigurasi</h2>
+                <p class="panel-desc">Pilih sumber data dan parameter pelatihan.</p>
+
+                <div class="config-form">
+                  <div class="form-group">
+                    <label>Sumber Data</label>
+                    <div class="data-source-options">
+                      <label class="source-option selected" data-source="makalah">
+                        <input type="radio" name="sumber" value="makalah" checked>
+                        <div class="source-card">
+                          <div class="source-header">
+                            <span class="source-title">Sesuai Makalah</span>
+                            <span class="source-badge">714 Data</span>
+                          </div>
+                          <p class="source-desc">12 Oktober 2023 - 12 Oktober 2026</p>
+                          <p class="source-info">Data penelitian sesuai Lampiran 2</p>
+                        </div>
+                      </label>
+                      <label class="source-option" data-source="custom">
+                        <input type="radio" name="sumber" value="custom">
+                        <div class="source-card">
+                          <div class="source-header">
+                            <span class="source-title">Pilih Periode</span>
+                            <span class="source-badge api">Custom</span>
+                          </div>
+                          <p class="source-desc">Pilih rentang tanggal sendiri</p>
+                          <div class="date-range-fields" id="date-range-fields">
+                            <div class="date-field">
+                              <label for="tanggal-mulai">Dari</label>
+                              <input type="date" id="tanggal-mulai" value="2020-01-01" min="2020-01-01" max="2026-11-26">
+                            </div>
+                            <div class="date-field">
+                              <label for="tanggal-akhir">Sampai</label>
+                              <input type="date" id="tanggal-akhir" value="2026-11-26" min="2020-01-01" max="2026-11-26">
+                            </div>
+                          </div>
+                          <p class="source-info">Tersedia: 1 Jan 2020 - 26 Nov 2026 (2325 data)</p>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="k-batas">Batas Maksimum k (neuron tersembunyi)</label>
+                    <input type="number" id="k-batas" value="15" min="2" max="20">
+                    <span class="form-hint">Nilai k akan dicoba dari 2 sampai nilai ini</span>
+                  </div>
+                </div>
+
+                <div class="panel-actions">
+                  <button id="btn-mulai" class="btn btn-primary btn-lg">
+                    Mulai Proses
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Prapemrosesan -->
+            <div class="step-panel" id="panel-2">
+              <div class="panel-card">
+                <h2>Langkah 2: Prapemrosesan Data</h2>
+
+                <div class="process-status" id="status-2">
+                  <div class="spinner"></div>
+                  <span>Memproses data...</span>
+                </div>
+
+                <div class="process-results" id="results-2" style="display:none;">
+                  <div class="result-grid">
+                    <div class="result-item">
+                      <span class="result-label">Jumlah Data Kurs</span>
+                      <span class="result-value" id="jumlah-kurs">-</span>
+                    </div>
+                    <div class="result-item">
+                      <span class="result-label">Jumlah Selisih (Differencing)</span>
+                      <span class="result-value" id="jumlah-selisih">-</span>
+                    </div>
+                    <div class="result-item">
+                      <span class="result-label">Data Latih</span>
+                      <span class="result-value" id="data-latih">-</span>
+                    </div>
+                    <div class="result-item">
+                      <span class="result-label">Data Validasi</span>
+                      <span class="result-value" id="data-validasi">-</span>
+                    </div>
+                    <div class="result-item">
+                      <span class="result-label">Data Uji</span>
+                      <span class="result-value" id="data-uji">-</span>
+                    </div>
+                    <div class="result-item">
+                      <span class="result-label">d_min (selisih minimum)</span>
+                      <span class="result-value" id="d-min">-</span>
+                    </div>
+                    <div class="result-item">
+                      <span class="result-label">d_max (selisih maksimum)</span>
+                      <span class="result-value" id="d-max">-</span>
+                    </div>
+                  </div>
+
+                  <h3>PACF (Partial Autocorrelation Function)</h3>
+                  <p class="chart-desc">Lag yang signifikan (di luar garis merah) menentukan kandidat p</p>
+                  <div class="chart-box" id="chart-pacf"></div>
+                  <div class="pacf-info">
+                    <span>Batas signifikansi: <strong id="batas-pacf">-</strong></span>
+                    <span>Lag signifikan: <strong id="lag-signifikan">-</strong></span>
+                    <span>Kandidat p: <strong id="kandidat-p">-</strong></span>
+                  </div>
+                </div>
+
+                <div class="panel-actions" id="actions-2" style="display:none;">
+                  <button class="btn btn-secondary" onclick="goToStep(1)">Kembali</button>
+                  <button class="btn btn-primary" onclick="goToStep(3)">Lanjut ke Pelatihan</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3: Pelatihan -->
+            <div class="step-panel" id="panel-3">
+              <div class="panel-card">
+                <h2>Langkah 3: Pelatihan Model</h2>
+
+                <div class="process-status" id="status-3">
+                  <div class="spinner"></div>
+                  <span id="training-status">Melatih model untuk semua kombinasi (p, k)...</span>
+                </div>
+
+                <div class="process-results" id="results-3" style="display:none;">
+                  <h3>MAPE Validasi untuk Setiap (p, k)</h3>
+                  <p class="chart-desc">Warna lebih gelap = MAPE lebih kecil (lebih baik). Model terbaik ditandai dengan border.</p>
+                  <div class="chart-box heatmap-container" id="chart-heatmap"></div>
+
+                  <div class="best-model-card">
+                    <h3>Model Terbaik</h3>
+                    <div class="best-model-grid">
+                      <div class="best-item">
+                        <span class="best-label">Jumlah Input (p)</span>
+                        <span class="best-value" id="best-p">-</span>
+                      </div>
+                      <div class="best-item">
+                        <span class="best-label">Neuron Tersembunyi (k)</span>
+                        <span class="best-value" id="best-k">-</span>
+                      </div>
+                      <div class="best-item highlight">
+                        <span class="best-label">MAPE Validasi</span>
+                        <span class="best-value" id="best-mape">-</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel-actions" id="actions-3" style="display:none;">
+                  <button class="btn btn-secondary" onclick="goToStep(2)">Kembali</button>
+                  <button class="btn btn-primary" onclick="goToStep(4)">Lanjut ke Pengujian</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 4: Pengujian -->
+            <div class="step-panel" id="panel-4">
+              <div class="panel-card">
+                <h2>Langkah 4: Pengujian Model</h2>
+                <p class="panel-desc">Model terbaik diuji pada data yang belum pernah dilihat.</p>
+
+                <div class="test-metrics">
+                  <div class="metric-card-lg">
+                    <span class="metric-label">MAPE</span>
+                    <span class="metric-value" id="test-mape">-</span>
+                    <span class="metric-badge" id="test-kategori">-</span>
+                  </div>
+                  <div class="metric-card-lg">
+                    <span class="metric-label">RMSE</span>
+                    <span class="metric-value" id="test-rmse">-</span>
+                    <span class="metric-unit">Rupiah</span>
+                  </div>
+                  <div class="metric-card-lg">
+                    <span class="metric-label">MAE</span>
+                    <span class="metric-value" id="test-mae">-</span>
+                    <span class="metric-unit">Rupiah</span>
+                  </div>
+                  <div class="metric-card-lg highlight">
+                    <span class="metric-label">Akurasi</span>
+                    <span class="metric-value" id="test-akurasi">-</span>
+                    <span class="metric-unit">100% - MAPE</span>
+                  </div>
+                </div>
+
+                <h3>Perbandingan Prediksi vs Aktual</h3>
+                <p class="chart-desc">Garis hitam = kurs aktual, garis hijau = prediksi model</p>
+                <div class="chart-box" id="chart-comparison"></div>
+
+                <div class="comparison-table-container">
+                  <h4>Detail Prediksi (10 data terakhir)</h4>
+                  <table class="comparison-table" id="comparison-table">
+                    <thead>
+                      <tr>
+                        <th>No</th>
+                        <th>Kurs Aktual</th>
+                        <th>Kurs Prediksi</th>
+                        <th>Selisih</th>
+                        <th>Error (%)</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+
+                <div class="panel-actions">
+                  <button class="btn btn-secondary" onclick="goToStep(3)">Kembali</button>
+                  <button class="btn btn-primary" onclick="goToStep(5)">Lihat Ramalan</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 5: Ramalan -->
+            <div class="step-panel" id="panel-5">
+              <div class="panel-card">
+                <h2>Langkah 5: Ramalan 5 Hari Kerja</h2>
+                <p class="panel-desc">Prediksi kurs jual untuk 5 hari kerja setelah periode data.</p>
+
+                <div class="forecast-chart-container">
+                  <h3>Grafik Kurs Historis + Ramalan</h3>
+                  <p class="chart-desc">Garis solid = historis, garis putus-putus = ramalan</p>
+                  <div class="chart-box chart-wide" id="chart-forecast"></div>
+                </div>
+
+                <div class="forecast-table-container">
+                  <div class="table-header">
+                    <h3>Tabel Ramalan</h3>
+                    <button id="btn-unduh-csv" class="btn btn-secondary btn-sm">Unduh CSV</button>
+                  </div>
+                  <table class="forecast-table" id="forecast-table">
+                    <thead>
+                      <tr>
+                        <th>Hari ke-</th>
+                        <th>Tanggal</th>
+                        <th>Prediksi Selisih</th>
+                        <th>Prediksi Kurs</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+
+                <div class="panel-actions">
+                  <button class="btn btn-secondary" onclick="goToStep(4)">Kembali</button>
+                  <button class="btn btn-primary" onclick="resetProcess()">Mulai Ulang</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Code Box (Live Calculation Log) -->
+        <div class="code-box-container">
+          <div class="code-box">
+            <div class="code-box-header">
+              <div class="code-box-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+              </div>
+              <span class="code-box-title">Perhitungan RBF — Bab IV 4.1</span>
+            </div>
+            <div class="code-box-content" id="code-output">
+              <div class="code-line dim">// Menunggu proses dimulai...</div>
+              <div class="code-line dim">// Klik "Mulai Proses" untuk melihat kalkulasi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style is:global>
+  .prediksi-section {
+    padding: var(--spacing-xl) 0 var(--spacing-3xl);
+    min-height: 100vh;
+  }
+
+  .prediksi-section h1 {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+  }
+
+  /* Main Layout - 2 columns */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: var(--spacing-xl);
+    align-items: start;
+  }
+
+  @media (max-width: 1100px) {
+    .main-layout {
+      grid-template-columns: 1fr;
+    }
+    .code-box-container {
+      order: -1;
+    }
+  }
+
+  /* Stepper */
+  .stepper {
+    max-width: 700px;
+    margin: 0 auto var(--spacing-2xl);
+    position: relative;
+  }
+
+  .stepper-track {
+    position: absolute;
+    top: 20px;
+    left: 40px;
+    right: 40px;
+    height: 4px;
+    background: var(--color-border);
+    border-radius: 2px;
+  }
+
+  .stepper-progress {
+    height: 100%;
+    background: var(--color-primary);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+
+  .stepper-steps {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .stepper-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  .step-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--color-bg);
+    border: 3px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+  }
+
+  .stepper-step.active .step-circle,
+  .stepper-step.completed .step-circle {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
+  }
+
+  .stepper-step.completed .step-circle::after {
+    content: '✓';
+    position: absolute;
+  }
+
+  .stepper-step.completed .step-circle {
+    font-size: 0;
+  }
+
+  .stepper-step.completed .step-circle::after {
+    font-size: 1rem;
+  }
+
+  .step-label {
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    text-align: center;
+    max-width: 80px;
+  }
+
+  .stepper-step.active .step-label {
+    color: var(--color-primary);
+    font-weight: 500;
+  }
+
+  /* Step Panels */
+  .step-panels {
+    max-width: 900px;
+  }
+
+  .step-panel {
+    display: none;
+  }
+
+  .step-panel.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-card {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-xl);
+  }
+
+  .panel-card h2 {
+    margin-bottom: var(--spacing-sm);
+    color: var(--color-primary);
+  }
+
+  .panel-desc {
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .panel-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-xl);
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* Data Source Options */
+  .data-source-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .source-option {
+    cursor: pointer;
+  }
+
+  .source-option input[type="radio"] {
+    display: none;
+  }
+
+  .source-card {
+    padding: var(--spacing-md) var(--spacing-lg);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    transition: all 0.2s ease;
+  }
+
+  .source-option.selected .source-card,
+  .source-option:has(input:checked) .source-card {
+    border-color: var(--color-primary);
+    background: var(--color-primary-light);
+  }
+
+  .source-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .source-title {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .source-badge {
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: white;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .source-badge.api {
+    background: #3B82F6;
+  }
+
+  .source-desc {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .source-info {
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+  }
+
+  .date-range-fields {
+    display: none;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .source-option:has(input:checked) .date-range-fields {
+    display: flex;
+  }
+
+  .date-field {
+    flex: 1;
+  }
+
+  .date-field label {
+    display: block;
+    font-size: 0.75rem;
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .date-field input {
+    width: 100%;
+    padding: var(--spacing-sm);
+    font-size: 0.875rem;
+  }
+
+  /* Config Form */
+  .config-form {
+    max-width: 100%;
+  }
+
+  .form-group {
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .form-group > label {
+    display: block;
+    margin-bottom: var(--spacing-sm);
+    font-weight: 500;
+  }
+
+  .form-group select,
+  .form-group > input {
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .form-hint {
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    margin-top: var(--spacing-xs);
+    display: block;
+  }
+
+  /* Process Status */
+  .process-status {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
+    background: var(--color-bg-section);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-secondary);
+  }
+
+  /* Result Grid */
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .result-item {
+    background: var(--color-bg-section);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+  }
+
+  .result-label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .result-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  /* Charts */
+  .chart-box {
+    background: var(--color-bg-section);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-md);
+    min-height: 250px;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .chart-box.chart-wide {
+    min-height: 300px;
+  }
+
+  .chart-desc {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .heatmap-container {
+    overflow-x: auto;
+    min-height: 350px;
+  }
+
+  /* PACF Info */
+  .pacf-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-lg);
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+  }
+
+  .pacf-info strong {
+    color: var(--color-primary);
+  }
+
+  /* Best Model Card */
+  .best-model-card {
+    background: var(--color-primary-light);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    margin-top: var(--spacing-xl);
+  }
+
+  .best-model-card h3 {
+    color: var(--color-primary-dark);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .best-model-grid {
+    display: flex;
+    gap: var(--spacing-xl);
+    flex-wrap: wrap;
+  }
+
+  .best-item {
+    text-align: center;
+  }
+
+  .best-label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .best-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .best-item.highlight .best-value {
+    color: var(--color-primary);
+  }
+
+  /* Test Metrics */
+  .test-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .metric-card-lg {
+    background: var(--color-bg-section);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-lg);
+    text-align: center;
+  }
+
+  .metric-card-lg.highlight {
+    background: var(--color-primary);
+    color: white;
+  }
+
+  .metric-label {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--spacing-sm);
+    opacity: 0.8;
+  }
+
+  .metric-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .metric-card-lg:not(.highlight) .metric-value {
+    color: var(--color-primary);
+  }
+
+  .metric-badge {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: #DCFCE7;
+    color: #166534;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-top: var(--spacing-sm);
+  }
+
+  .metric-unit {
+    display: block;
+    font-size: 0.75rem;
+    opacity: 0.7;
+    margin-top: var(--spacing-xs);
+  }
+
+  /* Comparison Table */
+  .comparison-table-container {
+    margin-top: var(--spacing-xl);
+  }
+
+  .comparison-table-container h4 {
+    margin-bottom: var(--spacing-md);
+  }
+
+  .comparison-table {
+    font-size: 0.875rem;
+  }
+
+  .comparison-table td:nth-child(4) {
+    color: var(--color-text-secondary);
+  }
+
+  .comparison-table .error-low {
+    color: #16A34A;
+  }
+
+  .comparison-table .error-high {
+    color: #DC2626;
+  }
+
+  /* Forecast */
+  .forecast-chart-container,
+  .forecast-table-container {
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .table-header h3 {
+    margin: 0;
+  }
+
+  .btn-sm {
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: 0.875rem;
+  }
+
+  .forecast-table {
+    width: 100%;
+  }
+
+  .forecast-table td:last-child {
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  /* Code Box */
+  .code-box-container {
+    position: sticky;
+    top: 80px;
+  }
+
+  .code-box {
+    background: #1a1a2e;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+
+  .code-box-header {
+    background: #16162a;
+    padding: var(--spacing-sm) var(--spacing-md);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+  }
+
+  .code-box-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .dot.red { background: #ff5f57; }
+  .dot.yellow { background: #febc2e; }
+  .dot.green { background: #28c840; }
+
+  .code-box-title {
+    color: #888;
+    font-size: 0.75rem;
+    font-family: monospace;
+  }
+
+  .code-box-content {
+    padding: var(--spacing-md);
+    max-height: 600px;
+    overflow-y: auto;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: #ffffff;
+  }
+
+  .code-box-content div {
+    color: #ffffff;
+  }
+
+  .code-box-content .code-line {
+    color: #ffffff;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .code-box-content div.code-line.dim {
+    color: #888888;
+  }
+
+  .code-box-content div.code-line.heading {
+    color: #7ee787;
+    font-weight: 600;
+    margin-top: var(--spacing-md);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .code-box-content div.code-line.success {
+    color: #7ee787;
+  }
+
+  .code-box-content div.code-line.info {
+    color: #79c0ff;
+  }
+
+  .code-box-content div.code-line.warn {
+    color: #f0b72f;
+  }
+
+  .code-box-content div.code-line.value {
+    color: #ffa657;
+  }
+
+  .code-box-content div.code-line.formula {
+    color: #d2a8ff;
+    font-style: italic;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .stepper-track {
+      display: none;
+    }
+
+    .step-label {
+      display: none;
+    }
+
+    .step-circle {
+      width: 36px;
+      height: 36px;
+    }
+
+    .panel-card {
+      padding: var(--spacing-lg);
+    }
+
+    .best-model-grid {
+      flex-direction: column;
+      gap: var(--spacing-md);
+    }
+
+    .test-metrics {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .code-box-container {
+      position: relative;
+      top: 0;
+    }
+
+    .code-box-content {
+      max-height: 300px;
+    }
+  }
+</style>
+
+<script>
+  const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://127.0.0.1:8000'
+    : 'https://nakiasuryanto.pythonanywhere.com';
+  let currentStep = 1;
+  let hasilData: any = null;
+
+  // Elements
+  const btnMulai = document.getElementById('btn-mulai');
+  const codeOutput = document.getElementById('code-output');
+
+  // Event listeners
+  btnMulai?.addEventListener('click', mulaiProses);
+  document.getElementById('btn-unduh-csv')?.addEventListener('click', unduhCSV);
+
+  // Data source toggle
+  document.querySelectorAll('.source-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.source-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+    });
+  });
+
+  function logToCodeBox(text: string, type: string = '') {
+    if (!codeOutput) return;
+    const line = document.createElement('div');
+    line.className = `code-line ${type}`;
+    line.textContent = text;
+    codeOutput.appendChild(line);
+    codeOutput.scrollTop = codeOutput.scrollHeight;
+  }
+
+  function clearCodeBox() {
+    if (!codeOutput) return;
+    codeOutput.innerHTML = '';
+  }
+
+  function goToStep(step: number) {
+    if (step < 1 || step > 5) return;
+
+    currentStep = step;
+
+    document.querySelectorAll('.stepper-step').forEach((el, idx) => {
+      el.classList.remove('active', 'completed');
+      if (idx + 1 < step) el.classList.add('completed');
+      if (idx + 1 === step) el.classList.add('active');
+    });
+
+    const progress = document.getElementById('stepper-progress');
+    if (progress) {
+      progress.style.width = `${((step - 1) / 4) * 100}%`;
+    }
+
+    document.querySelectorAll('.step-panel').forEach((panel, idx) => {
+      panel.classList.toggle('active', idx + 1 === step);
+    });
+
+    // Log to code box based on step (only if we have data)
+    if (hasilData && step > 2) {
+      logStepToCodeBox(step);
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function logStepToCodeBox(step: number) {
+    if (!hasilData) return;
+
+    if (step === 3) {
+      // Training step logs
+      logToCodeBox('');
+      logToCodeBox('═══ LANGKAH 5: NORMALISASI MIN-MAX ═══', 'heading');
+      logToCodeBox("d'_t = (d_t - d_min) / (d_max - d_min)", 'formula');
+      logToCodeBox('');
+
+      logToCodeBox('═══ LANGKAH 6: PELATIHAN RBF ═══', 'heading');
+      const totalKombi = hasilData.hasil_semua_pk.length;
+      logToCodeBox(`Melatih ${totalKombi} kombinasi (p, k)...`, 'info');
+
+      logToCodeBox('');
+      logToCodeBox('▶ Model Terbaik:', 'success');
+      logToCodeBox(`  p = ${hasilData.model_terbaik.p} (input)`, 'value');
+      logToCodeBox(`  k = ${hasilData.model_terbaik.k} (neuron tersembunyi)`, 'value');
+      logToCodeBox(`  MAPE Validasi = ${hasilData.model_terbaik.mape_validasi.toFixed(4)}%`, 'value');
+      logToCodeBox('');
+
+      logToCodeBox('═══ PARAMETER MODEL TERBAIK ═══', 'heading');
+      logToCodeBox(`σ = D_max / √(2k) = ${hasilData.model_terbaik.sigma?.toFixed(6) || '-'}`, 'formula');
+      if (hasilData.model_terbaik.bobot) {
+        logToCodeBox('Bobot:', '');
+        hasilData.model_terbaik.bobot.forEach((w: number, i: number) => {
+          logToCodeBox(`  w${i} = ${w.toFixed(6)}`, 'value');
+        });
+      }
+      logToCodeBox('');
+      logToCodeBox('▶ Klik "Lanjut ke Pengujian" untuk melanjutkan...', 'dim');
+
+      tampilkanPelatihan(hasilData);
+    }
+
+    if (step === 4) {
+      // Testing step logs
+      logToCodeBox('');
+      logToCodeBox('═══ LANGKAH 7: PENGUJIAN ═══', 'heading');
+      logToCodeBox(`MAPE  = ${hasilData.hasil_uji.mape.toFixed(4)}%`, 'value');
+      logToCodeBox(`RMSE  = Rp${hasilData.hasil_uji.rmse.toFixed(2)}`, 'value');
+      logToCodeBox(`MAE   = Rp${hasilData.hasil_uji.mae.toFixed(2)}`, 'value');
+      logToCodeBox(`Akurasi = ${hasilData.hasil_uji.akurasi.toFixed(2)}%`, 'success');
+      logToCodeBox(`Kategori: ${hasilData.hasil_uji.kategori}`, 'success');
+      logToCodeBox('');
+      logToCodeBox('▶ Klik "Lihat Ramalan" untuk melanjutkan...', 'dim');
+
+      tampilkanPengujian(hasilData);
+    }
+
+    if (step === 5) {
+      // Forecast step logs
+      logToCodeBox('');
+      logToCodeBox('═══ LANGKAH 8: RAMALAN 5 HARI ═══', 'heading');
+      hasilData.ramalan.forEach((r: any) => {
+        logToCodeBox(`h=${r.h} | ${r.tanggal} | Rp${r.kurs_pred.toLocaleString('id-ID', {minimumFractionDigits: 2})}`, 'value');
+      });
+      logToCodeBox('');
+
+      logToCodeBox('═══════════════════════════════════════════', 'success');
+      logToCodeBox('  ✓ PROSES SELESAI', 'success');
+      logToCodeBox('═══════════════════════════════════════════', 'success');
+
+      tampilkanRamalan(hasilData);
+    }
+  }
+
+  async function mulaiProses() {
+    const sumberRadio = document.querySelector('input[name="sumber"]:checked') as HTMLInputElement;
+    const sumber = sumberRadio?.value || 'makalah';
+    const kBatas = parseInt((document.getElementById('k-batas') as HTMLInputElement)?.value || '15');
+
+    // Clear and start code box
+    clearCodeBox();
+    logToCodeBox('═══════════════════════════════════════════', 'heading');
+    logToCodeBox('  PREDIKSI KURS RBF - VERIFIKASI BAB IV 4.1', 'heading');
+    logToCodeBox('═══════════════════════════════════════════', 'heading');
+    logToCodeBox('');
+
+    // Get date range values
+    const tglMulai = (document.getElementById('tanggal-mulai') as HTMLInputElement)?.value;
+    const tglAkhir = (document.getElementById('tanggal-akhir') as HTMLInputElement)?.value;
+
+    if (sumber === 'makalah') {
+      logToCodeBox('[CONFIG] Sumber: Data Penelitian (Sesuai Makalah)', 'info');
+      logToCodeBox('[CONFIG] Periode: 12 Okt 2023 - 12 Okt 2026', 'info');
+    } else {
+      logToCodeBox('[CONFIG] Sumber: Data Custom', 'info');
+      logToCodeBox(`[CONFIG] Periode: ${tglMulai} - ${tglAkhir}`, 'info');
+    }
+    logToCodeBox(`[CONFIG] Batas k: 2 - ${kBatas}`, 'info');
+    logToCodeBox('');
+
+    goToStep(2);
+
+    try {
+      logToCodeBox('▶ Memuat data kurs...', 'info');
+
+      // Build request body
+      const body: any = { sumber, k_batas: kBatas };
+      if (sumber === 'custom' && tglMulai && tglAkhir) {
+        body.tanggal_mulai = tglMulai;
+        body.tanggal_akhir = tglAkhir;
+      }
+
+      const res = await fetch(`${API_URL}/api/latih`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      if (!res.ok) throw new Error('Pelatihan gagal');
+
+      const data = await res.json();
+      hasilData = data.hasil;
+
+      // Log preprocessing only (Step 2)
+      logToCodeBox('');
+      logToCodeBox('═══ LANGKAH 1: BACA DATA ═══', 'heading');
+      logToCodeBox(`Jumlah data kurs: ${hasilData.validasi_data.jumlah}`, 'value');
+      logToCodeBox(`Rentang: ${hasilData.validasi_data.tanggal_pertama} s/d ${hasilData.validasi_data.tanggal_terakhir}`, '');
+      logToCodeBox('');
+
+      logToCodeBox('═══ LANGKAH 2: DIFFERENCING ═══', 'heading');
+      logToCodeBox('d_t = y_t - y_(t-1)', 'formula');
+      logToCodeBox(`Jumlah selisih: ${hasilData.differencing.jumlah_selisih}`, 'value');
+      logToCodeBox(`d_min = ${hasilData.normalisasi.d_min.toFixed(2)}`, 'value');
+      logToCodeBox(`d_max = ${hasilData.normalisasi.d_max.toFixed(2)}`, 'value');
+      logToCodeBox('');
+
+      logToCodeBox('═══ LANGKAH 3: PEMBAGIAN DATA ═══', 'heading');
+      logToCodeBox(`Data Latih   : ${hasilData.pembagian.n_latih} (60%)`, '');
+      logToCodeBox(`Data Validasi: ${hasilData.pembagian.n_validasi} (20%)`, '');
+      logToCodeBox(`Data Uji     : ${hasilData.pembagian.n_uji} (20%)`, '');
+      logToCodeBox('');
+
+      logToCodeBox('═══ LANGKAH 4: PACF (Durbin-Levinson) ═══', 'heading');
+      logToCodeBox(`Batas signifikansi: ±${hasilData.pacf.batas.toFixed(4)}`, '');
+      logToCodeBox(`Lag signifikan: ${hasilData.pacf.lag_signifikan.join(', ')}`, 'value');
+      logToCodeBox(`Kandidat p: 1 - ${Math.max(...hasilData.pacf.kandidat_p)}`, 'value');
+      logToCodeBox('');
+      logToCodeBox('▶ Klik "Lanjut ke Pelatihan" untuk melanjutkan...', 'dim');
+
+      tampilkanPrapemrosesan(hasilData);
+
+    } catch (e: any) {
+      logToCodeBox('');
+      logToCodeBox(`✗ ERROR: ${e.message}`, 'warn');
+      logToCodeBox('Pastikan server backend berjalan di ' + API_URL, 'warn');
+      alert('Error: ' + e.message + '\n\nPastikan server backend berjalan di ' + API_URL);
+      goToStep(1);
+    }
+  }
+
+  function tampilkanPrapemrosesan(data: any) {
+    const status2 = document.getElementById('status-2');
+    const results2 = document.getElementById('results-2');
+    const actions2 = document.getElementById('actions-2');
+    if (status2) status2.style.display = 'none';
+    if (results2) results2.style.display = 'block';
+    if (actions2) actions2.style.display = 'flex';
+
+    setText('jumlah-kurs', data.validasi_data.jumlah.toString());
+    setText('jumlah-selisih', data.differencing.jumlah_selisih.toString());
+    setText('data-latih', `${data.pembagian.n_latih} (60%)`);
+    setText('data-validasi', `${data.pembagian.n_validasi} (20%)`);
+    setText('data-uji', `${data.pembagian.n_uji} (20%)`);
+    setText('d-min', `Rp${data.normalisasi.d_min.toFixed(2)}`);
+    setText('d-max', `Rp${data.normalisasi.d_max.toFixed(2)}`);
+    setText('batas-pacf', `±${data.pacf.batas.toFixed(4)}`);
+    setText('lag-signifikan', data.pacf.lag_signifikan.join(', '));
+    setText('kandidat-p', `1 sampai ${Math.max(...data.pacf.kandidat_p)}`);
+
+    gambarPACF(data.pacf);
+  }
+
+  function tampilkanPelatihan(data: any) {
+    const status3 = document.getElementById('status-3');
+    const results3 = document.getElementById('results-3');
+    const actions3 = document.getElementById('actions-3');
+    if (status3) status3.style.display = 'none';
+    if (results3) results3.style.display = 'block';
+    if (actions3) actions3.style.display = 'flex';
+
+    setText('best-p', data.model_terbaik.p.toString());
+    setText('best-k', data.model_terbaik.k.toString());
+    setText('best-mape', `${data.model_terbaik.mape_validasi.toFixed(4)}%`);
+
+    gambarHeatmap(data);
+  }
+
+  function tampilkanPengujian(data: any) {
+    const uji = data.hasil_uji;
+
+    setText('test-mape', `${uji.mape.toFixed(4)}%`);
+    setText('test-rmse', `Rp${uji.rmse.toFixed(2)}`);
+    setText('test-mae', `Rp${uji.mae.toFixed(2)}`);
+    setText('test-akurasi', `${uji.akurasi.toFixed(2)}%`);
+    setText('test-kategori', uji.kategori);
+
+    gambarComparison(data);
+
+    const tbody = document.querySelector('#comparison-table tbody');
+    if (tbody) {
+      const prediksi = uji.prediksi.slice(-10);
+      tbody.innerHTML = prediksi.map((p: any, i: number) => {
+        const selisih = p.kurs_prediksi - p.kurs_aktual;
+        const error = Math.abs(selisih / p.kurs_aktual * 100);
+        const errorClass = error < 0.5 ? 'error-low' : error > 1 ? 'error-high' : '';
+        return `
+          <tr>
+            <td>${uji.prediksi.length - 10 + i + 1}</td>
+            <td>Rp${p.kurs_aktual.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
+            <td>Rp${p.kurs_prediksi.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
+            <td>${selisih >= 0 ? '+' : ''}${selisih.toFixed(2)}</td>
+            <td class="${errorClass}">${error.toFixed(4)}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
+  function tampilkanRamalan(data: any) {
+    gambarForecast(data);
+
+    const tbody = document.querySelector('#forecast-table tbody');
+    if (tbody) {
+      tbody.innerHTML = data.ramalan.map((r: any) => `
+        <tr>
+          <td>h = ${r.h}</td>
+          <td>${r.tanggal}</td>
+          <td>${r.selisih_pred >= 0 ? '+' : ''}Rp${r.selisih_pred.toFixed(2)}</td>
+          <td>Rp${r.kurs_pred.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  function setText(id: string, text: string) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function gambarPACF(pacf: any) {
+    const container = document.getElementById('chart-pacf');
+    if (!container) return;
+
+    const values = pacf.nilai;
+    const batas = pacf.batas;
+    const signifikan = pacf.lag_signifikan;
+
+    const width = Math.max(300, container.clientWidth - 32);
+    const height = 220;
+    const padding = { top: 20, right: 20, bottom: 35, left: 50 };
+
+    const barWidth = Math.min(20, (width - padding.left - padding.right) / values.length - 2);
+    const xScale = (i: number) => padding.left + i * ((width - padding.left - padding.right) / values.length) + barWidth / 2;
+
+    const maxAbsValue = Math.max(Math.abs(Math.min(...values)), Math.abs(Math.max(...values)), batas) * 1.2;
+    const yScale = (v: number) => padding.top + ((maxAbsValue - v) / (2 * maxAbsValue)) * (height - padding.top - padding.bottom);
+    const zeroY = yScale(0);
+
+    const bars = values.map((v: number, i: number) => {
+      const x = xScale(i);
+      const y = v >= 0 ? yScale(v) : zeroY;
+      const h = Math.abs(yScale(v) - zeroY);
+      const isSignifikan = signifikan.includes(i + 1);
+      const fill = isSignifikan ? '#6B8068' : '#D1D5DB';
+
+      return `
+        <rect x="${x - barWidth/2}" y="${y}" width="${barWidth}" height="${h}" fill="${fill}" rx="2"/>
+        ${i % 4 === 0 ? `<text x="${x}" y="${height - 8}" text-anchor="middle" fill="#6B6B6B" font-size="10">${i + 1}</text>` : ''}
+      `;
+    }).join('');
+
+    const svg = `
+      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+        <line x1="${padding.left}" y1="${zeroY}" x2="${width - padding.right}" y2="${zeroY}" stroke="#111" stroke-width="1"/>
+        <line x1="${padding.left}" y1="${yScale(batas)}" x2="${width - padding.right}" y2="${yScale(batas)}" stroke="#DC2626" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="${padding.left}" y1="${yScale(-batas)}" x2="${width - padding.right}" y2="${yScale(-batas)}" stroke="#DC2626" stroke-width="1" stroke-dasharray="4,4"/>
+        ${bars}
+        <text x="${padding.left - 8}" y="${yScale(batas) + 4}" text-anchor="end" fill="#DC2626" font-size="9">+${batas.toFixed(2)}</text>
+        <text x="${padding.left - 8}" y="${yScale(-batas) + 4}" text-anchor="end" fill="#DC2626" font-size="9">-${batas.toFixed(2)}</text>
+        <text x="${width / 2}" y="${height}" text-anchor="middle" fill="#6B6B6B" font-size="11">Lag</text>
+      </svg>
+    `;
+    container.innerHTML = svg;
+  }
+
+  function gambarHeatmap(data: any) {
+    const container = document.getElementById('chart-heatmap');
+    if (!container) return;
+
+    const hasilPK = data.hasil_semua_pk;
+    const pValues = [...new Set(hasilPK.map((h: any) => h.p))].sort((a: any, b: any) => a - b);
+    const kValues = [...new Set(hasilPK.map((h: any) => h.k))].sort((a: any, b: any) => a - b);
+
+    const cellWidth = 45;
+    const cellHeight = 22;
+    const padding = { top: 35, right: 20, bottom: 20, left: 55 };
+    const width = padding.left + kValues.length * cellWidth + padding.right;
+    const height = padding.top + pValues.length * cellHeight + padding.bottom;
+
+    const mapes = hasilPK.map((h: any) => h.mape);
+    const minMape = Math.min(...mapes);
+    const maxMape = Math.max(...mapes);
+
+    const lookup: any = {};
+    hasilPK.forEach((h: any) => { lookup[`${h.p}-${h.k}`] = h.mape; });
+
+    const bestP = data.model_terbaik.p;
+    const bestK = data.model_terbaik.k;
+
+    const cells = pValues.flatMap((p: any, pi: number) =>
+      kValues.map((k: any, ki: number) => {
+        const mape = lookup[`${p}-${k}`];
+        if (mape === undefined) return '';
+
+        const x = padding.left + ki * cellWidth;
+        const y = padding.top + pi * cellHeight;
+        const intensity = (mape - minMape) / (maxMape - minMape + 0.001);
+        const green = Math.round(100 + 100 * intensity);
+        const fill = `rgb(${green - 30}, ${green + 28}, ${green - 32})`;
+        const isBest = p === bestP && k === bestK;
+
+        return `
+          <rect x="${x}" y="${y}" width="${cellWidth - 1}" height="${cellHeight - 1}"
+                fill="${fill}" stroke="${isBest ? '#111' : 'transparent'}" stroke-width="${isBest ? 2 : 0}" rx="3"/>
+        `;
+      })
+    ).join('');
+
+    const kLabels = kValues.map((k: any, i: number) =>
+      `<text x="${padding.left + i * cellWidth + cellWidth/2}" y="${padding.top - 10}" text-anchor="middle" fill="#6B6B6B" font-size="10">k=${k}</text>`
+    ).join('');
+
+    const pLabels = pValues.map((p: any, i: number) =>
+      `<text x="${padding.left - 8}" y="${padding.top + i * cellHeight + cellHeight/2 + 4}" text-anchor="end" fill="#6B6B6B" font-size="10">p=${p}</text>`
+    ).join('');
+
+    container.innerHTML = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${cells}${kLabels}${pLabels}</svg>`;
+  }
+
+  function gambarComparison(data: any) {
+    const container = document.getElementById('chart-comparison');
+    if (!container) return;
+
+    const prediksi = data.hasil_uji.prediksi;
+    const sampled = prediksi.filter((_: any, i: number) => i % 3 === 0 || i === prediksi.length - 1);
+
+    const width = Math.max(300, container.clientWidth - 32);
+    const height = 220;
+    const padding = { top: 20, right: 20, bottom: 35, left: 70 };
+
+    const allValues = sampled.flatMap((p: any) => [p.kurs_aktual, p.kurs_prediksi]);
+    const minY = Math.min(...allValues) - 50;
+    const maxY = Math.max(...allValues) + 50;
+
+    const xScale = (i: number) => padding.left + (i / (sampled.length - 1)) * (width - padding.left - padding.right);
+    const yScale = (v: number) => padding.top + ((maxY - v) / (maxY - minY)) * (height - padding.top - padding.bottom);
+
+    let aktualPath = '';
+    let prediksiPath = '';
+    sampled.forEach((p: any, i: number) => {
+      aktualPath += (i === 0 ? 'M' : 'L') + `${xScale(i)},${yScale(p.kurs_aktual)}`;
+      prediksiPath += (i === 0 ? 'M' : 'L') + `${xScale(i)},${yScale(p.kurs_prediksi)}`;
+    });
+
+    const svg = `
+      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+        <path d="${aktualPath}" fill="none" stroke="#111" stroke-width="2"/>
+        <path d="${prediksiPath}" fill="none" stroke="#6B8068" stroke-width="2"/>
+        <line x1="${width - 100}" y1="15" x2="${width - 70}" y2="15" stroke="#111" stroke-width="2"/>
+        <text x="${width - 65}" y="18" fill="#6B6B6B" font-size="10">Aktual</text>
+        <line x1="${width - 100}" y1="30" x2="${width - 70}" y2="30" stroke="#6B8068" stroke-width="2"/>
+        <text x="${width - 65}" y="33" fill="#6B6B6B" font-size="10">Prediksi</text>
+        <text x="${width / 2}" y="${height - 5}" text-anchor="middle" fill="#6B6B6B" font-size="11">Data Uji</text>
+      </svg>
+    `;
+    container.innerHTML = svg;
+  }
+
+  function gambarForecast(data: any) {
+    const container = document.getElementById('chart-forecast');
+    if (!container) return;
+
+    const kurs = data.kurs_historis.slice(-60);
+    const ramalan = data.ramalan;
+
+    const width = Math.max(400, container.clientWidth - 32);
+    const height = 280;
+    const padding = { top: 20, right: 60, bottom: 40, left: 70 };
+
+    const allValues = [...kurs.map((d: any) => d.kurs), ...ramalan.map((r: any) => r.kurs_pred)];
+    const minY = Math.min(...allValues) - 50;
+    const maxY = Math.max(...allValues) + 50;
+
+    const totalPoints = kurs.length + ramalan.length;
+    const xScale = (i: number) => padding.left + (i / (totalPoints - 1)) * (width - padding.left - padding.right);
+    const yScale = (v: number) => padding.top + ((maxY - v) / (maxY - minY)) * (height - padding.top - padding.bottom);
+
+    let pathD = '';
+    kurs.forEach((d: any, i: number) => {
+      pathD += (i === 0 ? 'M' : 'L') + `${xScale(i)},${yScale(d.kurs)}`;
+    });
+
+    let forecastPathD = `M${xScale(kurs.length - 1)},${yScale(kurs[kurs.length - 1].kurs)}`;
+    ramalan.forEach((r: any, i: number) => {
+      forecastPathD += `L${xScale(kurs.length + i)},${yScale(r.kurs_pred)}`;
+    });
+
+    const forecastPoints = ramalan.map((r: any, i: number) =>
+      `<circle cx="${xScale(kurs.length + i)}" cy="${yScale(r.kurs_pred)}" r="5" fill="#6B8068"/>`
+    ).join('');
+
+    const svg = `
+      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+        <path d="${pathD}" fill="none" stroke="#6B8068" stroke-width="2"/>
+        <path d="${forecastPathD}" fill="none" stroke="#6B8068" stroke-width="2" stroke-dasharray="6,4"/>
+        ${forecastPoints}
+        <line x1="${width - 130}" y1="15" x2="${width - 100}" y2="15" stroke="#6B8068" stroke-width="2"/>
+        <text x="${width - 95}" y="18" fill="#6B6B6B" font-size="10">Historis</text>
+        <line x1="${width - 130}" y1="30" x2="${width - 100}" y2="30" stroke="#6B8068" stroke-width="2" stroke-dasharray="6,4"/>
+        <text x="${width - 95}" y="33" fill="#6B6B6B" font-size="10">Ramalan</text>
+        <text x="${width / 2}" y="${height - 5}" text-anchor="middle" fill="#6B6B6B" font-size="11">60 hari terakhir + 5 hari ramalan</text>
+      </svg>
+    `;
+    container.innerHTML = svg;
+  }
+
+  function unduhCSV() {
+    if (!hasilData?.ramalan) return;
+    const rows = [['h', 'tanggal', 'selisih_pred', 'kurs_pred'], ...hasilData.ramalan.map((r: any) => [r.h, r.tanggal, r.selisih_pred, r.kurs_pred])];
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ramalan_kurs_rbf.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function resetProcess() {
+    hasilData = null;
+    currentStep = 1;
+    goToStep(1);
+
+    clearCodeBox();
+    logToCodeBox('// Menunggu proses dimulai...', 'dim');
+    logToCodeBox('// Klik "Mulai Proses" untuk melihat kalkulasi', 'dim');
+
+    ['status-2', 'status-3'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'flex';
+    });
+    ['results-2', 'results-3', 'actions-2', 'actions-3'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+  }
+
+  (window as any).goToStep = goToStep;
+  (window as any).resetProcess = resetProcess;
+</script>

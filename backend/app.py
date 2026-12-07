@@ -1,0 +1,153 @@
+"""
+Flask server untuk API RBF - kompatibel dengan PythonAnywhere.
+"""
+
+import os
+import json
+from flask import Flask, request, jsonify
+
+from proses import jalankan_proses_lengkap, simpan_hasil, PATH_EXCEL, PATH_CSV_CACHE, DIR_HASIL
+from ambil_data import muat_data_penelitian, validasi_data
+from cek_manual import jalankan_cek_manual
+
+app = Flask(__name__)
+
+# Cache hasil terakhir
+_hasil_terakhir = None
+
+
+@app.after_request
+def add_cors_headers(response):
+    """Tambah header CORS."""
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type'
+    return response
+
+
+@app.route('/api/status', methods=['GET'])
+def status():
+    """Cek status server."""
+    return jsonify({'status': 'ok', 'message': 'Server RBF berjalan'})
+
+
+@app.route('/api/data', methods=['GET'])
+def get_data():
+    """GET /api/data?sumber=penelitian|terbaru"""
+    sumber = request.args.get('sumber', 'penelitian')
+
+    try:
+        data = muat_data_penelitian(PATH_EXCEL, PATH_CSV_CACHE)
+        validasi = validasi_data(data)
+
+        result = {
+            'sumber': sumber,
+            'periode': '12 Oktober 2023 - 12 Oktober 2026',
+            'jumlah': len(data),
+            'validasi': validasi,
+            'data': [
+                {
+                    'tanggal': d['tanggal'].strftime('%Y-%m-%d'),
+                    'kurs_jual': round(d['kurs_jual'], 2)
+                }
+                for d in data
+            ]
+        }
+        return jsonify(result)
+
+    except Exception as e:
+        return jsonify({'error': f'Error memuat data: {str(e)}'}), 500
+
+
+@app.route('/api/latih', methods=['POST', 'OPTIONS'])
+def latih():
+    """POST /api/latih - Jalankan pelatihan."""
+    if request.method == 'OPTIONS':
+        return '', 200
+
+    global _hasil_terakhir
+
+    try:
+        params = request.get_json() or {}
+
+        k_batas = params.get('k_batas', 15)
+        sumber = params.get('sumber', 'makalah')
+        tanggal_mulai = params.get('tanggal_mulai')
+        tanggal_akhir = params.get('tanggal_akhir')
+
+        print(f"Memulai pelatihan dengan k_batas={k_batas}, sumber={sumber}")
+
+        # Set tanggal berdasarkan sumber
+        if sumber == 'makalah':
+            # Data sesuai makalah: 12 Okt 2023 - 12 Okt 2026
+            tanggal_mulai = '2023-10-12'
+            tanggal_akhir = '2026-10-12'
+        elif sumber == 'custom':
+            # Data custom: gunakan tanggal yang diberikan
+            pass
+        else:
+            # Default: semua data
+            tanggal_mulai = None
+            tanggal_akhir = None
+
+        # Jalankan proses
+        hasil = jalankan_proses_lengkap(
+            k_batas=k_batas,
+            tanggal_mulai=tanggal_mulai,
+            tanggal_akhir=tanggal_akhir
+        )
+
+        # Simpan hasil
+        simpan_hasil(hasil)
+        _hasil_terakhir = hasil
+
+        return jsonify({'status': 'berhasil', 'hasil': hasil})
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({'error': f'Error saat pelatihan: {str(e)}'}), 500
+
+
+@app.route('/api/hasil', methods=['GET'])
+def get_hasil():
+    """GET /api/hasil - Ambil hasil terakhir."""
+    global _hasil_terakhir
+
+    try:
+        if _hasil_terakhir is not None:
+            return jsonify(_hasil_terakhir)
+
+        path_hasil = os.path.join(DIR_HASIL, 'hasil_lengkap.json')
+        if os.path.exists(path_hasil):
+            with open(path_hasil, 'r', encoding='utf-8') as f:
+                hasil = json.load(f)
+            _hasil_terakhir = hasil
+            return jsonify(hasil)
+
+        return jsonify({'error': 'Belum ada hasil. Jalankan /api/latih terlebih dahulu.'}), 404
+
+    except Exception as e:
+        return jsonify({'error': f'Error membaca hasil: {str(e)}'}), 500
+
+
+@app.route('/api/cek-manual', methods=['GET'])
+def cek_manual():
+    """GET /api/cek-manual - Hasil cek manual Bab IV."""
+    try:
+        path_cek = os.path.join(DIR_HASIL, 'cek_manual.json')
+        if os.path.exists(path_cek):
+            with open(path_cek, 'r', encoding='utf-8') as f:
+                hasil = json.load(f)
+            return jsonify(hasil)
+
+        hasil = jalankan_cek_manual()
+        return jsonify(hasil)
+
+    except Exception as e:
+        return jsonify({'error': f'Error cek manual: {str(e)}'}), 500
+
+
+# Untuk development lokal
+if __name__ == '__main__':
+    app.run(host='127.0.0.1', port=8000, debug=True)

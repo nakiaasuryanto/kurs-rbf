@@ -1,0 +1,209 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Prediksi Kurs Jual USD/IDR menggunakan Radial Basis Function (RBF) - Tugas Akhir JST" />
+    <link rel="icon" type="image/png" href="/kurs-rbf/favicon.png" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="container nav-container">
+        <a href={base} class="nav-logo">Prediksi Kurs RBF</a>
+        <div class="nav-links">
+          <a href={base}>Beranda</a>
+          <a href={`${base}/#cara-kerja`}>Cara Kerja</a>
+          <a href={`${base}/prediksi`} class="btn btn-primary">Mulai Prediksi</a>
+        </div>
+        <button class="mobile-menu-btn" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-info">
+            <p class="footer-title">Prediksi Kurs RBF</p>
+            <p>Tugas Akhir Jaringan Syaraf Tiruan</p>
+            <p>S-1 Matematika, Fakultas Sains dan Teknologi</p>
+            <p>Universitas Airlangga</p>
+          </div>
+          <div class="footer-team">
+            <p class="footer-subtitle">Disusun oleh:</p>
+            <p>Nakia Aura Suryanto</p>
+            <p>Dini Naily Farchati</p>
+          </div>
+          <div class="footer-source">
+            <p class="footer-subtitle">Sumber Data:</p>
+            <p>Kurs Transaksi Bank Indonesia</p>
+            <p class="footer-period">1 Oktober 2023 - 26 November 2026</p>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>2026</p>
+        </div>
+      </div>
+    </footer>
+
+    <style is:global>
+      @import '../styles/global.css';
+
+      .navbar {
+        position: sticky;
+        top: 0;
+        background: var(--color-bg);
+        border-bottom: 1px solid var(--color-border);
+        z-index: 100;
+      }
+
+      .nav-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 72px;
+      }
+
+      .nav-logo {
+        font-weight: 600;
+        font-size: 1.125rem;
+        color: var(--color-text);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xl);
+      }
+
+      .nav-links a {
+        color: var(--color-text-secondary);
+        font-size: 0.9375rem;
+      }
+
+      .nav-links a:hover {
+        color: var(--color-primary);
+      }
+
+      .nav-links .btn {
+        font-size: 0.875rem;
+        padding: var(--spacing-sm) var(--spacing-lg);
+      }
+
+      .nav-links .btn.btn-primary {
+        color: white;
+      }
+
+      .nav-links .btn.btn-primary:hover {
+        color: white;
+      }
+
+      .mobile-menu-btn {
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: var(--spacing-xs);
+      }
+
+      .mobile-menu-btn span {
+        display: block;
+        width: 20px;
+        height: 2px;
+        background: var(--color-text);
+        transition: all var(--transition-fast);
+      }
+
+      .footer {
+        background: var(--color-text);
+        color: var(--color-bg);
+        padding: var(--spacing-2xl) 0 var(--spacing-lg);
+      }
+
+      .footer-content {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--spacing-xl);
+        margin-bottom: var(--spacing-xl);
+      }
+
+      .footer-title {
+        font-weight: 600;
+        font-size: 1.125rem;
+        margin-bottom: var(--spacing-sm);
+      }
+
+      .footer-subtitle {
+        font-weight: 500;
+        margin-bottom: var(--spacing-xs);
+        color: var(--color-primary);
+      }
+
+      .footer p {
+        font-size: 0.875rem;
+        line-height: 1.6;
+        opacity: 0.9;
+      }
+
+      .footer-period {
+        font-size: 0.75rem;
+        opacity: 0.7;
+      }
+
+      .footer-bottom {
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid rgba(255,255,255,0.1);
+        text-align: center;
+      }
+
+      .footer-bottom p {
+        font-size: 0.75rem;
+        opacity: 0.6;
+      }
+
+      @media (max-width: 768px) {
+        .nav-links {
+          display: none;
+        }
+
+        .mobile-menu-btn {
+          display: flex;
+        }
+
+        .footer-content {
+          grid-template-columns: 1fr;
+          gap: var(--spacing-lg);
+        }
+      }
+    </style>
+
+    <script>
+      // Mobile menu toggle
+      const menuBtn = document.querySelector('.mobile-menu-btn');
+      const navLinks = document.querySelector('.nav-links');
+
+      menuBtn?.addEventListener('click', () => {
+        navLinks?.classList.toggle('show');
+      });
+    </script>
+  </body>
+</html>
