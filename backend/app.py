@@ -74,27 +74,44 @@ def latih():
         sumber = params.get('sumber', 'makalah')
         tanggal_mulai = params.get('tanggal_mulai')
         tanggal_akhir = params.get('tanggal_akhir')
+        mata_uang = params.get('mata_uang', 'USD')
 
-        print(f"Memulai pelatihan dengan k_batas={k_batas}, sumber={sumber}")
+        print(f"Memulai pelatihan dengan k_batas={k_batas}, sumber={sumber}, mata_uang={mata_uang}")
 
-        # Set tanggal berdasarkan sumber
+        # Set parameter berdasarkan sumber
+        fixed_p = None
+        fixed_k = None
+        hanya_hari_kerja = False
+        use_api_bi_resmi = False
+        use_api = False
+
         if sumber == 'makalah':
-            # Data sesuai makalah: 12 Okt 2023 - 12 Okt 2026
+            # Data sesuai makalah: 12 Okt 2023 - 12 Okt 2026, USD, p=5, k=3
+            # 714 data dari API BI resmi (hanya hari kerja)
             tanggal_mulai = '2023-10-12'
             tanggal_akhir = '2026-10-12'
-        elif sumber == 'custom':
-            # Data custom: gunakan tanggal yang diberikan
-            pass
+            mata_uang = 'USD'
+            use_api_bi_resmi = True  # Pakai API BI resmi
+            fixed_p = 5
+            fixed_k = 3
+        elif sumber == 'api':
+            # Data dari API: gunakan tanggal dan mata uang yang diberikan
+            use_api = True
         else:
-            # Default: semua data
-            tanggal_mulai = None
-            tanggal_akhir = None
+            # Default: semua data dari API
+            use_api = True
 
         # Jalankan proses
         hasil = jalankan_proses_lengkap(
             k_batas=k_batas,
             tanggal_mulai=tanggal_mulai,
-            tanggal_akhir=tanggal_akhir
+            tanggal_akhir=tanggal_akhir,
+            use_api=use_api,
+            mata_uang=mata_uang,
+            fixed_p=fixed_p,
+            fixed_k=fixed_k,
+            hanya_hari_kerja=hanya_hari_kerja,
+            use_api_bi_resmi=use_api_bi_resmi
         )
 
         # Simpan hasil

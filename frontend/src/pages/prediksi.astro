@@ -59,28 +59,43 @@ import Layout from '../layouts/Layout.astro';
                             <span class="source-badge">714 Data</span>
                           </div>
                           <p class="source-desc">12 Oktober 2023 - 12 Oktober 2026</p>
-                          <p class="source-info">Data penelitian sesuai Lampiran 2</p>
+                          <p class="source-info">Data penelitian sesuai Lampiran 9</p>
                         </div>
                       </label>
-                      <label class="source-option" data-source="custom">
-                        <input type="radio" name="sumber" value="custom">
+                      <label class="source-option" data-source="api">
+                        <input type="radio" name="sumber" value="api">
                         <div class="source-card">
                           <div class="source-header">
-                            <span class="source-title">Pilih Periode</span>
-                            <span class="source-badge api">Custom</span>
+                            <span class="source-title">Bebas (Live API)</span>
+                            <span class="source-badge api">Fleksibel</span>
                           </div>
-                          <p class="source-desc">Pilih rentang tanggal sendiri</p>
-                          <div class="date-range-fields" id="date-range-fields">
-                            <div class="date-field">
-                              <label for="tanggal-mulai">Dari</label>
-                              <input type="date" id="tanggal-mulai" value="2020-01-01" min="2020-01-01" max="2026-11-26">
+                          <p class="source-desc">Pilih mata uang & rentang tanggal</p>
+                          <div class="api-fields" id="api-fields">
+                            <div class="currency-field">
+                              <label for="mata-uang">Mata Uang</label>
+                              <select id="mata-uang">
+                                <option value="USD" selected>USD (Dolar AS)</option>
+                                <option value="EUR">EUR (Euro)</option>
+                                <option value="GBP">GBP (Poundsterling)</option>
+                                <option value="JPY">JPY (Yen Jepang)</option>
+                                <option value="SGD">SGD (Dolar Singapura)</option>
+                                <option value="AUD">AUD (Dolar Australia)</option>
+                                <option value="CNY">CNY (Yuan China)</option>
+                                <option value="MYR">MYR (Ringgit Malaysia)</option>
+                              </select>
                             </div>
-                            <div class="date-field">
-                              <label for="tanggal-akhir">Sampai</label>
-                              <input type="date" id="tanggal-akhir" value="2026-11-26" min="2020-01-01" max="2026-11-26">
+                            <div class="date-range-fields">
+                              <div class="date-field">
+                                <label for="tanggal-mulai">Dari</label>
+                                <input type="date" id="tanggal-mulai" value="2023-01-01">
+                              </div>
+                              <div class="date-field">
+                                <label for="tanggal-akhir">Sampai</label>
+                                <input type="date" id="tanggal-akhir" value="">
+                              </div>
                             </div>
                           </div>
-                          <p class="source-info">Tersedia: 1 Jan 2020 - 26 Nov 2026 (2325 data)</p>
+                          <p class="source-info">Data langsung dari API Bank Indonesia</p>
                         </div>
                       </label>
                     </div>
@@ -238,7 +253,7 @@ import Layout from '../layouts/Layout.astro';
                   <table class="comparison-table" id="comparison-table">
                     <thead>
                       <tr>
-                        <th>No</th>
+                        <th>Tanggal</th>
                         <th>Kurs Aktual</th>
                         <th>Kurs Prediksi</th>
                         <th>Selisih</th>
@@ -542,16 +557,41 @@ import Layout from '../layouts/Layout.astro';
     color: var(--color-text-secondary);
   }
 
-  .date-range-fields {
+  .api-fields {
     display: none;
+    flex-direction: column;
     gap: var(--spacing-md);
     margin-top: var(--spacing-md);
     padding-top: var(--spacing-md);
     border-top: 1px solid var(--color-border);
   }
 
-  .source-option:has(input:checked) .date-range-fields {
+  .source-option:has(input:checked) .api-fields {
     display: flex;
+  }
+
+  .currency-field {
+    width: 100%;
+  }
+
+  .currency-field label {
+    display: block;
+    font-size: 0.75rem;
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .currency-field select {
+    width: 100%;
+    padding: var(--spacing-sm);
+    font-size: 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+  }
+
+  .date-range-fields {
+    display: flex;
+    gap: var(--spacing-md);
   }
 
   .date-field {
@@ -983,6 +1023,12 @@ import Layout from '../layouts/Layout.astro';
     });
   });
 
+  // Set default tanggal akhir = hari ini
+  const tglAkhirInput = document.getElementById('tanggal-akhir') as HTMLInputElement;
+  if (tglAkhirInput && !tglAkhirInput.value) {
+    tglAkhirInput.value = new Date().toISOString().split('T')[0];
+  }
+
   function logToCodeBox(text: string, type: string = '') {
     if (!codeOutput) return;
     const line = document.createElement('div');
@@ -1104,15 +1150,18 @@ import Layout from '../layouts/Layout.astro';
     logToCodeBox('═══════════════════════════════════════════', 'heading');
     logToCodeBox('');
 
-    // Get date range values
+    // Get values
     const tglMulai = (document.getElementById('tanggal-mulai') as HTMLInputElement)?.value;
     const tglAkhir = (document.getElementById('tanggal-akhir') as HTMLInputElement)?.value;
+    const mataUang = (document.getElementById('mata-uang') as HTMLSelectElement)?.value || 'USD';
 
     if (sumber === 'makalah') {
       logToCodeBox('[CONFIG] Sumber: Data Penelitian (Sesuai Makalah)', 'info');
+      logToCodeBox('[CONFIG] Mata Uang: USD/IDR', 'info');
       logToCodeBox('[CONFIG] Periode: 12 Okt 2023 - 12 Okt 2026', 'info');
     } else {
-      logToCodeBox('[CONFIG] Sumber: Data Custom', 'info');
+      logToCodeBox('[CONFIG] Sumber: Live API Bank Indonesia', 'info');
+      logToCodeBox(`[CONFIG] Mata Uang: ${mataUang}/IDR`, 'info');
       logToCodeBox(`[CONFIG] Periode: ${tglMulai} - ${tglAkhir}`, 'info');
     }
     logToCodeBox(`[CONFIG] Batas k: 2 - ${kBatas}`, 'info');
@@ -1125,9 +1174,10 @@ import Layout from '../layouts/Layout.astro';
 
       // Build request body
       const body: any = { sumber, k_batas: kBatas };
-      if (sumber === 'custom' && tglMulai && tglAkhir) {
+      if (sumber === 'api' && tglMulai && tglAkhir) {
         body.tanggal_mulai = tglMulai;
         body.tanggal_akhir = tglAkhir;
+        body.mata_uang = mataUang;
       }
 
       const res = await fetch(`${API_URL}/api/latih`, {
@@ -1236,7 +1286,7 @@ import Layout from '../layouts/Layout.astro';
         const errorClass = error < 0.5 ? 'error-low' : error > 1 ? 'error-high' : '';
         return `
           <tr>
-            <td>${uji.prediksi.length - 10 + i + 1}</td>
+            <td>${p.tanggal || '-'}</td>
             <td>Rp${p.kurs_aktual.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
             <td>Rp${p.kurs_prediksi.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
             <td>${selisih >= 0 ? '+' : ''}${selisih.toFixed(2)}</td>

@@ -7,7 +7,7 @@ import json
 import csv
 from datetime import datetime, timedelta
 
-from ambil_data import muat_data_penelitian, validasi_data, baca_excel_lampiran, ambil_dari_api_bi
+from ambil_data import muat_data_penelitian, validasi_data, baca_excel_lampiran, ambil_dari_api_bi, ambil_dari_api_bi_resmi
 from pacf import analisis_pacf
 from rbf import latih_rbf, prediksi_rbf
 from evaluasi import evaluasi_lengkap
@@ -263,7 +263,7 @@ def tentukan_tanggal_ramalan(tanggal_terakhir, jumlah=5):
     return hasil
 
 
-def jalankan_proses_lengkap(k_batas=15, seed=42, tanggal_mulai=None, tanggal_akhir=None):
+def jalankan_proses_lengkap(k_batas=15, seed=42, tanggal_mulai=None, tanggal_akhir=None, use_api=False, mata_uang='USD', fixed_p=None, fixed_k=None, hanya_hari_kerja=False, use_api_bi_resmi=False):
     """
     Menjalankan seluruh proses Bab III.
 
@@ -272,21 +272,44 @@ def jalankan_proses_lengkap(k_batas=15, seed=42, tanggal_mulai=None, tanggal_akh
         seed: random seed
         tanggal_mulai: string "YYYY-MM-DD" untuk filter data (opsional)
         tanggal_akhir: string "YYYY-MM-DD" untuk filter data (opsional)
+        use_api: boolean untuk menggunakan API eksternal
+        mata_uang: kode mata uang (USD, EUR, dll)
+        fixed_p: nilai p tetap (jika None, akan dicari via PACF)
+        fixed_k: nilai k tetap (jika None, akan dicari dari 2 sampai k_batas)
 
     Returns:
         dict dengan semua hasil
     """
     print("=== Memuat data ===")
 
-    # Muat semua data dari CSV
-    data = muat_data_penelitian(PATH_EXCEL, PATH_CSV_CACHE)
+    if use_api_bi_resmi and tanggal_mulai and tanggal_akhir:
+        # Ambil data dari API resmi Bank Indonesia (hanya hari kerja)
+        data = ambil_dari_api_bi_resmi(tanggal_mulai, tanggal_akhir, mata_uang)
 
-    # Filter berdasarkan tanggal jika diberikan
-    if tanggal_mulai and tanggal_akhir:
-        print(f"Filter data: {tanggal_mulai} s/d {tanggal_akhir}")
-        start = datetime.strptime(tanggal_mulai, '%Y-%m-%d')
-        end = datetime.strptime(tanggal_akhir, '%Y-%m-%d')
-        data = [d for d in data if start <= d['tanggal'] <= end]
+        if data is None or len(data) == 0:
+            raise Exception(f"Gagal mengambil data dari API BI resmi untuk {mata_uang}")
+    elif use_api and tanggal_mulai and tanggal_akhir:
+        # Ambil data dari API eksternal (apiindonesia.id)
+        print(f"Mengambil data dari API: {mata_uang}/IDR, {tanggal_mulai} s/d {tanggal_akhir}")
+        data = ambil_dari_api_bi(tanggal_mulai, tanggal_akhir, mata_uang)
+
+        if data is None or len(data) == 0:
+            raise Exception(f"Gagal mengambil data dari API untuk {mata_uang}")
+
+        # Filter hanya hari kerja (Senin-Jumat) jika diminta
+        if hanya_hari_kerja:
+            data = [d for d in data if d['tanggal'].weekday() < 5]  # 0-4 = Sen-Jum
+            print(f"Setelah filter hari kerja: {len(data)} data")
+    else:
+        # Muat data dari CSV lokal
+        data = muat_data_penelitian(PATH_EXCEL, PATH_CSV_CACHE)
+
+        # Filter berdasarkan tanggal jika diberikan
+        if tanggal_mulai and tanggal_akhir:
+            print(f"Filter data: {tanggal_mulai} s/d {tanggal_akhir}")
+            start = datetime.strptime(tanggal_mulai, '%Y-%m-%d')
+            end = datetime.strptime(tanggal_akhir, '%Y-%m-%d')
+            data = [d for d in data if start <= d['tanggal'] <= end]
 
     validasi = validasi_data(data)
     print(f"Jumlah data: {validasi['jumlah']}")
@@ -311,7 +334,14 @@ def jalankan_proses_lengkap(k_batas=15, seed=42, tanggal_mulai=None, tanggal_akh
     hasil_pacf = analisis_pacf(pembagian['latih'], lag_maks=20)
     print(f"Batas signifikansi: ±{hasil_pacf['batas']:.6f}")
     print(f"Lag signifikan: {hasil_pacf['lag_signifikan']}")
-    print(f"Kandidat p: {hasil_pacf['kandidat_p']}")
+
+    # Gunakan fixed_p jika diberikan, otherwise pakai kandidat dari PACF
+    if fixed_p is not None:
+        kandidat_p = [fixed_p]
+        print(f"Menggunakan p tetap: {fixed_p}")
+    else:
+        kandidat_p = hasil_pacf['kandidat_p']
+        print(f"Kandidat p: {kandidat_p}")
 
     # Langkah 3d: Normalisasi (hanya dari data latih)
     print("\n=== Normalisasi ===")
@@ -331,7 +361,14 @@ def jalankan_proses_lengkap(k_batas=15, seed=42, tanggal_mulai=None, tanggal_akh
     mape_terbaik = float('inf')
     k_maks_per_p = {}
 
-    for p in hasil_pacf['kandidat_p']:
+    # Tentukan range k
+    if fixed_k is not None:
+        k_range = [fixed_k]
+        print(f"Menggunakan k tetap: {fixed_k}")
+    else:
+        k_range = list(range(2, k_batas + 1))
+
+    for p in kandidat_p:
         print(f"\np = {p}:")
 
         # Buat pola latih
@@ -350,7 +387,7 @@ def jalankan_proses_lengkap(k_batas=15, seed=42, tanggal_mulai=None, tanggal_akh
 
         k_berhasil_terakhir = 1
 
-        for k in range(2, k_batas + 1):
+        for k in k_range:
             # Latih
             model = latih_rbf(pola_latih['input'], pola_latih['target'], k, seed=seed)
 
@@ -498,6 +535,7 @@ def jalankan_proses_lengkap(k_batas=15, seed=42, tanggal_mulai=None, tanggal_akh
             'kategori': hasil_uji['metrik']['kategori'],
             'prediksi': [
                 {
+                    'tanggal': tanggal[idx_mulai_uji + i].strftime('%Y-%m-%d'),
                     'kurs_aktual': hasil_uji['kurs_aktual'][i],
                     'kurs_prediksi': hasil_uji['prediksi_kurs'][i],
                     'selisih_prediksi': hasil_uji['prediksi_selisih'][i]

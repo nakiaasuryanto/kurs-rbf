@@ -69,7 +69,66 @@ def baca_excel_lampiran(path_excel):
     return data
 
 
-def ambil_dari_api_bi(start_date, end_date):
+def ambil_dari_api_bi_resmi(start_date, end_date, mata_uang='USD'):
+    """
+    Mengambil data dari API resmi Bank Indonesia (bi.go.id).
+    Hanya mengembalikan hari kerja (trading days).
+
+    Args:
+        start_date: string "YYYY-MM-DD"
+        end_date: string "YYYY-MM-DD"
+        mata_uang: kode mata uang (USD, EUR, GBP, JPY, dll)
+
+    Returns:
+        list of dict dengan 'tanggal' dan 'kurs_jual', atau None jika gagal
+    """
+    import re
+
+    ssl_context = ssl.create_default_context()
+    ssl_context.check_hostname = False
+    ssl_context.verify_mode = ssl.CERT_NONE
+
+    url = f"https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursLokal3?mts={mata_uang}&startdate={start_date}&enddate={end_date}"
+    print(f"Mengambil data dari API BI resmi: {mata_uang} {start_date} s/d {end_date}")
+
+    try:
+        req = urllib.request.Request(url)
+        req.add_header('User-Agent', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')
+
+        with urllib.request.urlopen(req, timeout=60, context=ssl_context) as response:
+            xml_data = response.read().decode('utf-8')
+
+            # Parse XML untuk ekstrak data
+            all_data = []
+
+            # Cari semua <Table> entries
+            table_pattern = r'<Table[^>]*>(.*?)</Table>'
+            tables = re.findall(table_pattern, xml_data, re.DOTALL)
+
+            for table in tables:
+                # Ekstrak kurs jual
+                jual_match = re.search(r'<jual_subkurslokal>([0-9.]+)</jual_subkurslokal>', table)
+                # Ekstrak tanggal
+                tgl_match = re.search(r'<tgl_subkurslokal>([^<]+)</tgl_subkurslokal>', table)
+
+                if jual_match and tgl_match:
+                    kurs_jual = float(jual_match.group(1))
+                    # Format: 2021-01-11T00:00:00+07:00
+                    tgl_str = tgl_match.group(1)[:10]  # Ambil YYYY-MM-DD saja
+                    tanggal = datetime.strptime(tgl_str, '%Y-%m-%d')
+                    all_data.append({'tanggal': tanggal, 'kurs_jual': kurs_jual})
+
+            # Urutkan dari terlama ke terbaru
+            all_data.sort(key=lambda x: x['tanggal'])
+            print(f"Total {len(all_data)} data dari API BI resmi")
+            return all_data
+
+    except Exception as e:
+        print(f"Error mengambil data dari API BI: {e}")
+        return None
+
+
+def ambil_dari_api_bi(start_date, end_date, mata_uang='USD'):
     """
     Mengambil data dari API Indonesia (apiindonesia.id) untuk kurs BI.
     API memiliki limit 366 hari per request, jadi dipecah per tahun.
@@ -77,6 +136,7 @@ def ambil_dari_api_bi(start_date, end_date):
     Args:
         start_date: string "YYYY-MM-DD"
         end_date: string "YYYY-MM-DD"
+        mata_uang: kode mata uang (USD, EUR, GBP, JPY, dll)
 
     Returns:
         list of dict dengan 'tanggal' dan 'kurs_jual', atau None jika gagal
@@ -110,9 +170,10 @@ def ambil_dari_api_bi(start_date, end_date):
         chunk_start_str = chunk_start.strftime('%Y-%m-%d')
         chunk_end_str = chunk_end.strftime('%Y-%m-%d')
 
-        print(f"Mengambil data API: {chunk_start_str} s/d {chunk_end_str}")
+        print(f"Mengambil data API: {mata_uang}/IDR {chunk_start_str} s/d {chunk_end_str}")
 
-        url = f"https://use.apiindonesia.id/api/v1/kurs-bi/history?currencies=USD&start={chunk_start_str}&end={chunk_end_str}"
+        # Gunakan endpoint kurs/history yang support multi-currency
+        url = f"https://use.apiindonesia.id/api/v1/kurs/history?base={mata_uang}&target=IDR&start={chunk_start_str}&end={chunk_end_str}"
 
         try:
             req = urllib.request.Request(url)
@@ -123,10 +184,10 @@ def ambil_dari_api_bi(start_date, end_date):
                 json_data = response.read().decode('utf-8')
                 result = json.loads(json_data)
 
-                if result.get('data'):
+                if result.get('success') and result.get('data'):
                     for item in result['data']:
                         tanggal = datetime.strptime(item['date'], '%Y-%m-%d')
-                        kurs_jual = float(item['sell_rate'])
+                        kurs_jual = float(item['rate'])
                         all_data.append({'tanggal': tanggal, 'kurs_jual': kurs_jual})
                 else:
                     print(f"Chunk {chunk_start_str}-{chunk_end_str} tidak ada data: {result}")
