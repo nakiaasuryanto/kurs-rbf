@@ -7,8 +7,8 @@ import json
 from flask import Flask, request, jsonify
 
 from datetime import datetime, timedelta
-from proses import jalankan_proses_lengkap, simpan_hasil, PATH_EXCEL, PATH_CSV_CACHE, DIR_HASIL
-from ambil_data import muat_data_penelitian, validasi_data, ambil_dari_api_bi_resmi
+from proses import jalankan_proses_lengkap, simpan_hasil, DIR_HASIL
+from ambil_data import validasi_data, ambil_dari_api_bi_resmi
 from cek_manual import jalankan_cek_manual
 
 app = Flask(__name__)
@@ -34,15 +34,14 @@ def status():
 
 @app.route('/api/data', methods=['GET'])
 def get_data():
-    """GET /api/data?sumber=penelitian|terbaru"""
-    sumber = request.args.get('sumber', 'penelitian')
-
+    """GET /api/data - Ambil data kurs dari API BI resmi."""
     try:
-        data = muat_data_penelitian(PATH_EXCEL, PATH_CSV_CACHE)
+        # Data penelitian: 12 Okt 2023 - 12 Okt 2026, USD
+        data = ambil_dari_api_bi_resmi('2023-10-12', '2026-10-12', 'USD')
         validasi = validasi_data(data)
 
         result = {
-            'sumber': sumber,
+            'sumber': 'API Bank Indonesia',
             'periode': '12 Oktober 2023 - 12 Oktober 2026',
             'jumlah': len(data),
             'validasi': validasi,

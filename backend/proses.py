@@ -7,7 +7,7 @@ import json
 import csv
 from datetime import datetime, timedelta
 
-from ambil_data import muat_data_penelitian, validasi_data, baca_excel_lampiran, ambil_dari_api_bi, ambil_dari_api_bi_resmi
+from ambil_data import validasi_data, ambil_dari_api_bi_resmi
 from pacf import analisis_pacf
 from rbf import latih_rbf, prediksi_rbf
 from evaluasi import evaluasi_lengkap
@@ -17,8 +17,6 @@ from evaluasi import evaluasi_lengkap
 DIR_SAAT_INI = os.path.dirname(os.path.abspath(__file__))
 DIR_DATA = os.path.join(DIR_SAAT_INI, 'data')
 DIR_HASIL = os.path.join(DIR_DATA, 'hasil')
-PATH_EXCEL = os.path.join(DIR_DATA, 'Lampiran2.xlsx')  # fallback, tidak dipakai
-PATH_CSV_CACHE = os.path.join(DIR_DATA, 'kurs_jual_usd.csv')
 
 
 def differencing(kurs_list):
@@ -270,11 +268,10 @@ def jalankan_proses_lengkap(k_batas=15, seed=42, tanggal_mulai=None, tanggal_akh
     Args:
         k_batas: batas maksimum k
         seed: random seed
-        tanggal_mulai: string "YYYY-MM-DD" untuk filter data (opsional)
-        tanggal_akhir: string "YYYY-MM-DD" untuk filter data (opsional)
-        use_api: boolean untuk menggunakan API eksternal
+        tanggal_mulai: string "YYYY-MM-DD" untuk data
+        tanggal_akhir: string "YYYY-MM-DD" untuk data
         mata_uang: kode mata uang (USD, EUR, dll)
-        fixed_p: nilai p tetap (jika None, akan dicari via PACF)
+        fixed_p: nilai p tetap (jika None, akan dicari via grid search)
         fixed_k: nilai k tetap (jika None, akan dicari dari 2 sampai k_batas)
 
     Returns:
@@ -282,34 +279,17 @@ def jalankan_proses_lengkap(k_batas=15, seed=42, tanggal_mulai=None, tanggal_akh
     """
     print("=== Memuat data ===")
 
-    if use_api_bi_resmi and tanggal_mulai and tanggal_akhir:
-        # Ambil data dari API resmi Bank Indonesia (hanya hari kerja)
-        data = ambil_dari_api_bi_resmi(tanggal_mulai, tanggal_akhir, mata_uang)
+    # Default: data penelitian makalah
+    if not tanggal_mulai:
+        tanggal_mulai = '2023-10-12'
+    if not tanggal_akhir:
+        tanggal_akhir = '2026-10-12'
 
-        if data is None or len(data) == 0:
-            raise Exception(f"Gagal mengambil data dari API BI resmi untuk {mata_uang}")
-    elif use_api and tanggal_mulai and tanggal_akhir:
-        # Ambil data dari API eksternal (apiindonesia.id)
-        print(f"Mengambil data dari API: {mata_uang}/IDR, {tanggal_mulai} s/d {tanggal_akhir}")
-        data = ambil_dari_api_bi(tanggal_mulai, tanggal_akhir, mata_uang)
+    # Ambil data dari API resmi Bank Indonesia
+    data = ambil_dari_api_bi_resmi(tanggal_mulai, tanggal_akhir, mata_uang)
 
-        if data is None or len(data) == 0:
-            raise Exception(f"Gagal mengambil data dari API untuk {mata_uang}")
-
-        # Filter hanya hari kerja (Senin-Jumat) jika diminta
-        if hanya_hari_kerja:
-            data = [d for d in data if d['tanggal'].weekday() < 5]  # 0-4 = Sen-Jum
-            print(f"Setelah filter hari kerja: {len(data)} data")
-    else:
-        # Muat data dari CSV lokal
-        data = muat_data_penelitian(PATH_EXCEL, PATH_CSV_CACHE)
-
-        # Filter berdasarkan tanggal jika diberikan
-        if tanggal_mulai and tanggal_akhir:
-            print(f"Filter data: {tanggal_mulai} s/d {tanggal_akhir}")
-            start = datetime.strptime(tanggal_mulai, '%Y-%m-%d')
-            end = datetime.strptime(tanggal_akhir, '%Y-%m-%d')
-            data = [d for d in data if start <= d['tanggal'] <= end]
+    if data is None or len(data) == 0:
+        raise Exception(f"Gagal mengambil data dari API BI resmi untuk {mata_uang}")
 
     validasi = validasi_data(data)
     print(f"Jumlah data: {validasi['jumlah']}")
