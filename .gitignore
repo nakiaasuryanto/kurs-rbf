@@ -18,5 +18,10 @@ dist/
 # OS
 .DS_Store
 
-# Results (generated)
-backend/data/hasil/
+# Data files (use API instead)
+backend/data/
+*.xlsx
+*.csv
+
+# Documents
+*.pdf

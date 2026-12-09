@@ -13,7 +13,7 @@ from rbf import latih_rbf, prediksi_rbf
 from evaluasi import evaluasi_lengkap
 
 
-# Path default (untuk PythonAnywhere: /home/username/kurs-rbf/)
+# Path default
 DIR_SAAT_INI = os.path.dirname(os.path.abspath(__file__))
 DIR_DATA = os.path.join(DIR_SAAT_INI, 'data')
 DIR_HASIL = os.path.join(DIR_DATA, 'hasil')
@@ -329,19 +329,19 @@ def jalankan_proses_lengkap(k_batas=15, seed=42, tanggal_mulai=None, tanggal_akh
     pembagian = bagi_data(selisih)
     print(f"Latih: {pembagian['n_latih']}, Validasi: {pembagian['n_validasi']}, Uji: {pembagian['n_uji']}")
 
-    # Langkah 3c: PACF
+    # Langkah 3c: PACF (untuk referensi)
     print("\n=== Analisis PACF ===")
     hasil_pacf = analisis_pacf(pembagian['latih'], lag_maks=20)
     print(f"Batas signifikansi: ±{hasil_pacf['batas']:.6f}")
     print(f"Lag signifikan: {hasil_pacf['lag_signifikan']}")
 
-    # Gunakan fixed_p jika diberikan, otherwise pakai kandidat dari PACF
+    # Grid search p = 1...7 (tidak pakai PACF untuk pemilihan p)
     if fixed_p is not None:
         kandidat_p = [fixed_p]
         print(f"Menggunakan p tetap: {fixed_p}")
     else:
-        kandidat_p = hasil_pacf['kandidat_p']
-        print(f"Kandidat p: {kandidat_p}")
+        kandidat_p = list(range(1, 8))  # p = 1, 2, 3, 4, 5, 6, 7
+        print(f"Grid search p: {kandidat_p}")
 
     # Langkah 3d: Normalisasi (hanya dari data latih)
     print("\n=== Normalisasi ===")

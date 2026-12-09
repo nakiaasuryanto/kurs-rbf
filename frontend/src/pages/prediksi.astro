@@ -1001,9 +1001,10 @@ import Layout from '../layouts/Layout.astro';
 </style>
 
 <script>
+  // Local dev: direct to backend port, Production: relative path (nginx proxy)
   const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://127.0.0.1:8000'
-    : 'https://nakiasuryanto.pythonanywhere.com';
+    : '';
   let currentStep = 1;
   let hasilData: any = null;
 

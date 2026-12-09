@@ -10,75 +10,50 @@ Universitas Airlangga
 
 ## Deskripsi
 
-Program ini memprediksi kurs jual dolar Amerika Serikat (USD) terhadap rupiah menggunakan jaringan syaraf tiruan Radial Basis Function (RBF). Data yang digunakan adalah Kurs Transaksi Bank Indonesia periode 12 Oktober 2023 - 12 Oktober 2026 (714 data harian).
-
-## Persyaratan
-
-- Python 3.10+
-- Node.js 18+ atau Bun 1.0+
+Program ini memprediksi kurs jual dolar Amerika Serikat (USD) terhadap rupiah menggunakan jaringan syaraf tiruan Radial Basis Function (RBF). Data diambil langsung dari API resmi Bank Indonesia untuk periode 12 Oktober 2023 - 12 Oktober 2026 (714 data hari kerja).
 
 ## Struktur Project
 
 ```
 kurs-rbf/
-├── backend/           # Python (standard library only)
-│   ├── ambil_data.py  # Membaca data dari Excel/API BI
-│   ├── matriks.py     # Operasi matriks (transpose, invers, dll)
+├── backend/           # Python Flask API
+│   ├── app.py         # Flask server
+│   ├── ambil_data.py  # Fetch data dari API BI
+│   ├── matriks.py     # Operasi matriks
 │   ├── pacf.py        # Partial Autocorrelation Function
 │   ├── rbf.py         # K-Means, Gaussian, least squares
 │   ├── evaluasi.py    # MAPE, RMSE, MAE
 │   ├── proses.py      # Alur lengkap Bab III
-│   ├── cek_manual.py  # Verifikasi dengan Bab IV 4.1
-│   └── server.py      # HTTP server dengan JSON + CORS
+│   └── cek_manual.py  # Verifikasi dengan Bab IV 4.1
 ├── frontend/          # Astro
 │   ├── src/
 │   │   ├── layouts/
-│   │   ├── pages/
-│   │   └── styles/
+│   │   └── pages/
 │   └── public/
-├── data/              # Cache data dan hasil
-│   ├── kurs_jual_usd.csv
-│   └── hasil/
-├── JST_Kurs Transaksi USD_4 thn.xlsx  # Lampiran 2
 └── README.md
 ```
 
-## Cara Menjalankan
+## Cara Menjalankan (Development)
 
-### 1. Backend (Python)
+### 1. Backend
 
 ```bash
-cd kurs-rbf/backend
-
-# Verifikasi perhitungan manual (Bab IV 4.1)
-python3 cek_manual.py
-
-# Jalankan proses lengkap
-python3 proses.py
-
-# Jalankan server API
-python3 server.py
+cd backend
+pip install -r requirements.txt
+python3 app.py
 ```
 
 Server akan berjalan di `http://127.0.0.1:8000`
 
-### 2. Frontend (Astro)
+### 2. Frontend
 
 ```bash
-cd kurs-rbf/frontend
-
-# Install dependencies
+cd frontend
 npm install
-# atau dengan bun
-bun install
-
-# Jalankan development server
 npm run dev
-# atau
-bun run dev
 ```
 
-Frontend akan berjalan di `http://localhost:3000`
+Frontend akan berjalan di `http://localhost:4321`
 
 ## API Endpoints
 
@@ -86,70 +61,51 @@ Frontend akan berjalan di `http://localhost:3000`
 |--------|----------|-----------|
 | GET | `/api/status` | Cek status server |
 | GET | `/api/data?sumber=penelitian` | Ambil data kurs |
+| GET | `/api/kurs-terkini` | Kurs hari ini dari API BI |
 | POST | `/api/latih` | Jalankan pelatihan |
 | GET | `/api/hasil` | Ambil hasil terakhir |
 | GET | `/api/cek-manual` | Hasil verifikasi Bab IV 4.1 |
 
-## Penjelasan File Python
+## Algoritma
 
-### `matriks.py`
-Operasi matriks yang ditulis sendiri tanpa numpy:
-- `transpose()` - Transpose matriks
-- `kali_matriks()` - Perkalian matriks
-- `invers_gauss_jordan()` - Invers dengan eliminasi Gauss-Jordan + pivot parsial
-- `jarak_euclid()` - Jarak Euclidean
+### Alur Proses (Bab III)
+1. Ambil data dari API Bank Indonesia
+2. Differencing (d_t = y_t - y_{t-1})
+3. Pembagian data 60/20/20 (427/143/143)
+4. Grid search p = 1...7
+5. Normalisasi min-max
+6. Sliding window
+7. K-Means clustering (pusat awal = k pola pertama)
+8. Pelatihan RBF untuk semua (p, k)
+9. Validasi dan pemilihan model terbaik
+10. Pengujian
+11. Peramalan 5 hari kerja
 
-### `pacf.py`
-Menghitung Partial Autocorrelation Function dengan algoritma Durbin-Levinson:
-- `hitung_pacf_durbin_levinson()` - PACF lag 1 sampai lag_maks
-- `cari_lag_signifikan()` - Lag di luar batas ±1.96/√n
-
-### `rbf.py`
-Implementasi jaringan RBF:
-- `kmeans()` - Algoritma K-Means untuk menentukan pusat
-- `hitung_dmax()` - Jarak maksimum antar pusat
-- `hitung_sigma()` - Lebar fungsi Gaussian (σ = D_max/√(2k))
-- `fungsi_gaussian()` - Aktivasi φ(x) = exp(-‖x-c‖²/2σ²)
-- `hitung_bobot_least_squares()` - w = (ΦᵀΦ)⁻¹Φᵀy
-- `latih_rbf()` - Pelatihan lengkap untuk satu kombinasi (p, k)
-
-### `evaluasi.py`
-Metrik evaluasi:
-- `hitung_mape()` - Mean Absolute Percentage Error
-- `hitung_rmse()` - Root Mean Squared Error
-- `hitung_mae()` - Mean Absolute Error
-- `kategori_mape()` - Kategori Lewis (1982)
-
-### `proses.py`
-Alur lengkap Bab III:
-1. Differencing (d_t = y_t - y_{t-1})
-2. Pembagian data 60/20/20
-3. PACF untuk menentukan kandidat p
-4. Normalisasi min-max
-5. Sliding window
-6. Pelatihan untuk semua (p, k)
-7. Validasi dan pemilihan model terbaik
-8. Pengujian
-9. Peramalan 5 hari kerja
-
-### `cek_manual.py`
-Verifikasi dengan perhitungan manual Bab IV 4.1:
-- 21 data pertama
-- p = 2, k = 2
-- Pusat awal = pola 1 dan pola 2
+### Implementasi
+- **K-Means**: Pusat awal = pola ke-1 sampai ke-k (bukan random)
+- **Tie-breaking**: Jarak sama → pilih cluster indeks terkecil
+- **Grid search**: p = 1...7, k = 2...15
+- **Cluster kosong**: Skip kombinasi (p, k) tersebut
 
 ## Hasil
 
-Model terbaik yang ditemukan:
+Model terbaik:
 - **p = 5** (5 input)
-- **k = 6** (6 neuron tersembunyi)
-- **MAPE Validasi**: 0.1823%
-- **MAPE Uji**: 0.2540%
-- **Akurasi**: 99.75%
+- **k = 3** (3 neuron tersembunyi)
+- **Pola training**: 422
+- **K-Means konvergen**: iterasi ke-15
+- **MAPE Validasi**: 0.1836%
 - **Kategori**: Sangat Baik
+
+## Deployment
+
+Project ini kompatibel dengan Naxxway (self-hosted deployment platform):
+- Backend Flask membaca PORT dari environment variable
+- Frontend menggunakan relative path `/api/*` untuk production
+- Nginx proxy `/api` → backend
 
 ## Catatan
 
-- Semua perhitungan menggunakan standard library Python tanpa numpy/pandas/scipy
-- API Bank Indonesia sering tidak bisa diakses, sehingga program menggunakan file Excel Lampiran 2 sebagai cadangan
-- Hasil program sesuai dengan perhitungan manual Bab IV 4.1
+- Semua perhitungan menggunakan standard library Python (tanpa numpy/pandas/scipy)
+- Data diambil real-time dari API resmi Bank Indonesia
+- Hasil sesuai dengan perhitungan manual Bab IV 4.1

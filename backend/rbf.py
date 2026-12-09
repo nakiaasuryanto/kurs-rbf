@@ -34,13 +34,12 @@ def kmeans(pola_input, k, seed=42, pusat_awal=None, maks_iterasi=1000):
     if k > n:
         return {'pusat': None, 'cluster_kosong': True, 'iterasi': 0}
 
-    # Inisialisasi pusat
+    # Inisialisasi pusat: gunakan k pola pertama (bukan random)
     if pusat_awal is not None:
         pusat = [p[:] for p in pusat_awal]
     else:
-        random.seed(seed)
-        indeks_terpilih = random.sample(range(n), k)
-        pusat = [pola_input[i][:] for i in indeks_terpilih]
+        # Pola ke-1 sampai ke-k sebagai pusat awal
+        pusat = [pola_input[i][:] for i in range(k)]
 
     cluster_lama = [-1] * n
 
@@ -244,5 +243,6 @@ def latih_rbf(pola_input, target, k, seed=42, pusat_awal=None):
         'sigma': sigma,
         'bobot': bobot,
         'dmax': dmax,
+        'iterasi_kmeans': hasil_kmeans['iterasi'],
         'pesan': None
     }

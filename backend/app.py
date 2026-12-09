@@ -1,5 +1,5 @@
 """
-Flask server untuk API RBF - kompatibel dengan PythonAnywhere.
+Flask server untuk API RBF.
 """
 
 import os
@@ -196,6 +196,8 @@ def kurs_terkini():
         return jsonify({'error': f'Error mengambil kurs: {str(e)}'}), 500
 
 
-# Untuk development lokal
+# Untuk development lokal dan production (Naxxway)
 if __name__ == '__main__':
-    app.run(host='127.0.0.1', port=8000, debug=True)
+    port = int(os.environ.get('PORT', 8000))
+    debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
+    app.run(host='0.0.0.0', port=port, debug=debug)
