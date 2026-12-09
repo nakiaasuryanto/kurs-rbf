@@ -1257,28 +1257,30 @@ const base = import.meta.env.BASE_URL;
 </style>
 
 <script>
-  // Fetch kurs terbaru dari data penelitian
+  // Fetch kurs terbaru dari API BI resmi
   async function fetchLatestKurs() {
     const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
       ? 'http://127.0.0.1:8000'
       : 'https://nakiasuryanto.pythonanywhere.com';
 
     try {
-      const response = await fetch(`${API_URL}/api/data?sumber=penelitian`);
+      const response = await fetch(`${API_URL}/api/kurs-terkini`);
       if (!response.ok) throw new Error('API error');
 
       const result = await response.json();
-      if (result.data && result.data.length > 0) {
-        // Ambil data terakhir
-        const latest = result.data[result.data.length - 1];
+      if (result.kurs_jual) {
         const kursEl = document.getElementById('kurs-value');
         const dateEl = document.getElementById('kurs-date');
 
         if (kursEl) {
-          kursEl.textContent = `Rp${latest.kurs_jual.toLocaleString('id-ID', { minimumFractionDigits: 2 })}`;
+          kursEl.textContent = `Rp${result.kurs_jual.toLocaleString('id-ID', { minimumFractionDigits: 2 })}`;
         }
         if (dateEl) {
-          dateEl.textContent = `${latest.tanggal} · Data Penelitian`;
+          // Format tanggal: 2026-12-09 -> 09 Desember 2026
+          const tgl = new Date(result.tanggal);
+          const options = { day: '2-digit', month: 'long', year: 'numeric' };
+          const tglFormatted = tgl.toLocaleDateString('id-ID', options);
+          dateEl.textContent = `${tglFormatted} · API Bank Indonesia`;
         }
       }
     } catch (e) {

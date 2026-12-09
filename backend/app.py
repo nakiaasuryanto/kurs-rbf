@@ -6,8 +6,9 @@ import os
 import json
 from flask import Flask, request, jsonify
 
+from datetime import datetime, timedelta
 from proses import jalankan_proses_lengkap, simpan_hasil, PATH_EXCEL, PATH_CSV_CACHE, DIR_HASIL
-from ambil_data import muat_data_penelitian, validasi_data
+from ambil_data import muat_data_penelitian, validasi_data, ambil_dari_api_bi_resmi
 from cek_manual import jalankan_cek_manual
 
 app = Flask(__name__)
@@ -163,6 +164,37 @@ def cek_manual():
 
     except Exception as e:
         return jsonify({'error': f'Error cek manual: {str(e)}'}), 500
+
+
+@app.route('/api/kurs-terkini', methods=['GET'])
+def kurs_terkini():
+    """GET /api/kurs-terkini - Ambil kurs terbaru dari API BI resmi."""
+    try:
+        mata_uang = request.args.get('mts', 'USD')
+
+        # Ambil data 7 hari terakhir (untuk cover weekend/libur)
+        hari_ini = datetime.now()
+        tujuh_hari_lalu = hari_ini - timedelta(days=7)
+
+        data = ambil_dari_api_bi_resmi(
+            tujuh_hari_lalu.strftime('%Y-%m-%d'),
+            hari_ini.strftime('%Y-%m-%d'),
+            mata_uang
+        )
+
+        if data and len(data) > 0:
+            # Ambil data terbaru (terakhir dalam list)
+            terbaru = data[-1]
+            return jsonify({
+                'tanggal': terbaru['tanggal'].strftime('%Y-%m-%d'),
+                'kurs_jual': terbaru['kurs_jual'],
+                'mata_uang': mata_uang
+            })
+        else:
+            return jsonify({'error': 'Tidak ada data kurs terbaru'}), 404
+
+    except Exception as e:
+        return jsonify({'error': f'Error mengambil kurs: {str(e)}'}), 500
 
 
 # Untuk development lokal
