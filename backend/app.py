@@ -87,14 +87,13 @@ def latih():
         use_api = False
 
         if sumber == 'makalah':
-            # Data sesuai makalah: 12 Okt 2023 - 12 Okt 2026, USD, p=5, k=3
+            # Data sesuai makalah: 12 Okt 2023 - 12 Okt 2026, USD
             # 714 data dari API BI resmi (hanya hari kerja)
+            # p dan k dihitung otomatis via PACF dan validasi
             tanggal_mulai = '2023-10-12'
             tanggal_akhir = '2026-10-12'
             mata_uang = 'USD'
             use_api_bi_resmi = True  # Pakai API BI resmi
-            fixed_p = 5
-            fixed_k = 3
         elif sumber == 'api':
             # Data dari API: gunakan tanggal dan mata uang yang diberikan
             use_api = True
