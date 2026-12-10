@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-const base = import.meta.env.BASE_URL;
 ---
 
 <Layout title="Prediksi Kurs RBF - Beranda">
@@ -33,7 +32,7 @@ const base = import.meta.env.BASE_URL;
             </div>
           </div>
           <div class="hero-cta">
-            <a href={`${base}/prediksi`} class="btn btn-primary btn-lg">Mulai Prediksi</a>
+            <a href=/prediksi class="btn btn-primary btn-lg">Mulai Prediksi</a>
             <a href="#latar-belakang" class="btn btn-secondary btn-lg">Pelajari Lebih</a>
           </div>
         </div>
@@ -47,15 +46,15 @@ const base = import.meta.env.BASE_URL;
             <div class="stats-date" id="kurs-date">Memuat data...</div>
             <div class="stats-row">
               <div class="stats-item">
-                <span class="item-value">99.75%</span>
-                <span class="item-label">Akurasi</span>
+                <span class="item-value">p=5</span>
+                <span class="item-label">Input</span>
               </div>
               <div class="stats-item">
-                <span class="item-value">0.25%</span>
-                <span class="item-label">MAPE</span>
+                <span class="item-value">k=3</span>
+                <span class="item-label">Neuron</span>
               </div>
               <div class="stats-item">
-                <span class="item-value">956</span>
+                <span class="item-value">714</span>
                 <span class="item-label">Data</span>
               </div>
             </div>
@@ -127,45 +126,6 @@ const base = import.meta.env.BASE_URL;
     </div>
   </section>
 
-  <!-- Features Section -->
-  <section class="features">
-    <div class="container">
-      <div class="features-grid">
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-              <path d="M2 17l10 5 10-5"/>
-              <path d="M2 12l10 5 10-5"/>
-            </svg>
-          </div>
-          <h3>Pure Python</h3>
-          <p>Tanpa numpy, pandas, atau library eksternal. Semua algoritma ditulis dari nol dengan standard library.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M12 6v6l4 2"/>
-            </svg>
-          </div>
-          <h3>Real-time</h3>
-          <p>Lihat proses kalkulasi secara live. Dari differencing, PACF, K-Means, hingga least squares.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-              <polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-          </div>
-          <h3>Terverifikasi</h3>
-          <p>Hasil program sesuai dengan perhitungan manual Bab IV 4.1 dalam makalah penelitian.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- How it Works -->
   <section id="cara-kerja" class="how-it-works">
     <div class="container">
@@ -176,45 +136,7 @@ const base = import.meta.env.BASE_URL;
 
       <!-- RBF Architecture -->
       <div class="architecture-card">
-        <div class="arch-diagram">
-          <div class="arch-layer input">
-            <span class="layer-title">Input Layer</span>
-            <div class="neurons">
-              <div class="neuron">x₁</div>
-              <div class="neuron">x₂</div>
-              <div class="neuron-dots">...</div>
-              <div class="neuron">xₚ</div>
-            </div>
-            <span class="layer-desc">p selisih sebelumnya</span>
-          </div>
-          <div class="arch-connections">
-            <div class="conn-line"></div>
-            <div class="conn-line"></div>
-            <div class="conn-line"></div>
-          </div>
-          <div class="arch-layer hidden">
-            <span class="layer-title">Hidden Layer</span>
-            <div class="neurons">
-              <div class="neuron gaussian">φ₁</div>
-              <div class="neuron gaussian">φ₂</div>
-              <div class="neuron-dots">...</div>
-              <div class="neuron gaussian">φₖ</div>
-            </div>
-            <span class="layer-desc">k neuron Gaussian</span>
-          </div>
-          <div class="arch-connections weighted">
-            <div class="conn-line"></div>
-            <div class="conn-line"></div>
-            <div class="conn-line"></div>
-          </div>
-          <div class="arch-layer output">
-            <span class="layer-title">Output</span>
-            <div class="neurons">
-              <div class="neuron output-neuron">ŷ</div>
-            </div>
-            <span class="layer-desc">Prediksi selisih</span>
-          </div>
-        </div>
+        <img src="/arsitektur-rbf.png" alt="Arsitektur Jaringan RBF" class="arch-image" />
       </div>
 
       <!-- Process Steps -->
@@ -264,34 +186,34 @@ const base = import.meta.env.BASE_URL;
     <div class="container">
       <div class="section-header">
         <h2>Hasil Model Terbaik</h2>
-        <p>Performa model dengan p=5 input dan k=6 neuron tersembunyi</p>
+        <p>Performa model dengan p=5 input dan k=3 neuron tersembunyi</p>
       </div>
 
       <div class="results-grid">
         <div class="result-card primary">
-          <span class="result-label">Akurasi Prediksi</span>
-          <span class="result-value">99.75%</span>
+          <span class="result-label">MAPE Validasi</span>
+          <span class="result-value">0.1836%</span>
           <span class="result-badge">Sangat Baik</span>
         </div>
         <div class="result-card">
-          <span class="result-label">MAPE</span>
-          <span class="result-value">0.2540%</span>
-          <span class="result-desc">Mean Absolute Percentage Error</span>
+          <span class="result-label">p (Input)</span>
+          <span class="result-value">5</span>
+          <span class="result-desc">Jumlah selisih sebelumnya</span>
         </div>
         <div class="result-card">
-          <span class="result-label">RMSE</span>
-          <span class="result-value">Rp57.85</span>
-          <span class="result-desc">Root Mean Squared Error</span>
+          <span class="result-label">k (Neuron)</span>
+          <span class="result-value">3</span>
+          <span class="result-desc">Neuron hidden layer</span>
         </div>
         <div class="result-card">
-          <span class="result-label">MAE</span>
-          <span class="result-value">Rp45.13</span>
-          <span class="result-desc">Mean Absolute Error</span>
+          <span class="result-label">Pola Training</span>
+          <span class="result-value">422</span>
+          <span class="result-desc">Dari 427 data latih</span>
         </div>
       </div>
 
       <div class="results-cta">
-        <a href={`${base}/prediksi`} class="btn btn-primary btn-lg">Coba Sekarang</a>
+        <a href=/prediksi class="btn btn-primary btn-lg">Coba Sekarang</a>
       </div>
     </div>
   </section>
@@ -305,7 +227,7 @@ const base = import.meta.env.BASE_URL;
           <p>Sistem mengambil data langsung dari API Bank Indonesia. Anda bebas memilih rentang tanggal sesuai kebutuhan.</p>
           <ul class="data-list">
             <li>
-              <strong>Sumber:</strong> API Bank Indonesia (apiindonesia.id)
+              <strong>Sumber:</strong> API Bank Indonesia
             </li>
             <li>
               <strong>Pembagian:</strong> 60% latih, 20% validasi, 20% uji
@@ -604,6 +526,7 @@ const base = import.meta.env.BASE_URL;
     color: var(--color-text-secondary);
     margin-bottom: var(--spacing-md);
     line-height: 1.7;
+    text-align: justify;
   }
 
   .background-content p:last-child {
@@ -680,44 +603,6 @@ const base = import.meta.env.BASE_URL;
     }
   }
 
-  /* Features */
-  .features {
-    padding: var(--spacing-3xl) 0;
-    background: var(--color-bg-section);
-  }
-
-  .features-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--spacing-xl);
-  }
-
-  .feature-card {
-    text-align: center;
-    padding: var(--spacing-xl);
-  }
-
-  .feature-icon {
-    width: 56px;
-    height: 56px;
-    background: var(--color-primary-light);
-    color: var(--color-primary);
-    border-radius: var(--radius-lg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto var(--spacing-md);
-  }
-
-  .feature-card h3 {
-    margin-bottom: var(--spacing-sm);
-  }
-
-  .feature-card p {
-    color: var(--color-text-secondary);
-    font-size: 0.9375rem;
-  }
-
   /* How it Works */
   .how-it-works {
     padding: var(--spacing-3xl) 0;
@@ -744,90 +629,13 @@ const base = import.meta.env.BASE_URL;
     padding: var(--spacing-2xl);
     margin-bottom: var(--spacing-2xl);
     border: 1px solid var(--color-border);
-  }
-
-  .arch-diagram {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-lg);
-  }
-
-  .arch-layer {
     text-align: center;
   }
 
-  .layer-title {
-    display: block;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-    margin-bottom: var(--spacing-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .neurons {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-    align-items: center;
-  }
-
-  .neuron {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.875rem;
-    font-weight: 500;
-    background: white;
-    border: 2px solid var(--color-border);
-  }
-
-  .neuron.gaussian {
-    background: var(--color-primary-light);
-    border-color: var(--color-primary);
-    color: var(--color-primary-dark);
-  }
-
-  .neuron.output-neuron {
-    background: var(--color-primary);
-    border-color: var(--color-primary-dark);
-    color: white;
-    width: 56px;
-    height: 56px;
-  }
-
-  .neuron-dots {
-    color: var(--color-text-secondary);
-    font-size: 1.25rem;
-  }
-
-  .layer-desc {
-    display: block;
-    font-size: 0.75rem;
-    color: var(--color-text-secondary);
-    margin-top: var(--spacing-sm);
-  }
-
-  .arch-connections {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
-    padding: 0 var(--spacing-md);
-  }
-
-  .conn-line {
-    width: 60px;
-    height: 2px;
-    background: var(--color-border);
-  }
-
-  .arch-connections.weighted .conn-line {
-    background: var(--color-primary);
+  .arch-image {
+    max-width: 100%;
+    width: 500px;
+    height: auto;
   }
 
   /* Process Grid */
@@ -964,6 +772,7 @@ const base = import.meta.env.BASE_URL;
   .data-info p {
     color: var(--color-text-secondary);
     margin-bottom: var(--spacing-lg);
+    text-align: justify;
   }
 
   .data-list {
@@ -1137,6 +946,7 @@ const base = import.meta.env.BASE_URL;
     color: #78350F;
     font-size: 0.9375rem;
     margin: 0;
+    text-align: justify;
   }
 
   /* Responsive */
@@ -1163,11 +973,6 @@ const base = import.meta.env.BASE_URL;
     .stats-card {
       max-width: 400px;
       margin: 0 auto;
-    }
-
-    .features-grid {
-      grid-template-columns: 1fr;
-      gap: var(--spacing-lg);
     }
 
     .process-grid {
@@ -1225,20 +1030,6 @@ const base = import.meta.env.BASE_URL;
 
     .hero-cta {
       flex-direction: column;
-    }
-
-    .arch-diagram {
-      flex-direction: column;
-    }
-
-    .arch-connections {
-      flex-direction: row;
-      padding: var(--spacing-md) 0;
-    }
-
-    .conn-line {
-      width: 2px;
-      height: 40px;
     }
 
     .process-grid {
